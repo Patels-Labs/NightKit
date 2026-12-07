@@ -1,0 +1,15 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+let package = Package(
+    name: "LoomKit",
+    platforms: [.macOS(.v26)],
+    products: [.library(name: "LoomKit", targets: ["LoomKit"])],
+    targets: [
+        .target(name: "LoomKit"),
+        // Renders Gallery to Docs/gallery-{light,dark}.png: `swift run GalleryRender`
+        .executableTarget(name: "GalleryRender", dependencies: ["LoomKit"]),
+        .testTarget(name: "LoomKitTests", dependencies: ["LoomKit"]),
+    ],
+    swiftLanguageModes: [.v6]
+)

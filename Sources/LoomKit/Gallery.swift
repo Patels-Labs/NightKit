@@ -1,0 +1,120 @@
+import SwiftUI
+
+/// Every token and primitive, light and dark side by side. For visual review.
+public struct Gallery: View {
+    public init() {}
+    public var body: some View {
+        HStack(spacing: 0) {
+            GalleryPage(scheme: .light)
+            GalleryPage(scheme: .dark)
+        }
+    }
+}
+
+/// One colour scheme of the gallery (also rendered alone to Docs/gallery-*.png).
+public struct GalleryPage: View {
+    let scheme: ColorScheme
+    @Namespace private var lensNS
+    @State private var selected = 1
+    @State private var glintCount = 0
+
+    public init(scheme: ColorScheme) { self.scheme = scheme }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: Space.s20) {
+            Text(scheme == .dark ? "Dark" : "Light").loomText(.title)
+            group("Space") { HStack(alignment: .bottom, spacing: Space.s12) { ForEach(Space.all, id: \.self) { bar($0, label: "\(Int($0))") } } }
+            group("Height") { HStack(alignment: .bottom, spacing: Space.s12) { ForEach([Height.h24, Height.h28, Height.h36, Height.h44], id: \.self) { bar($0, label: "\(Int($0))", wide: true) } } }
+            group("Radius") {
+                HStack(spacing: Space.s12) {
+                    ForEach([("xs", Radius.xs), ("sm", Radius.sm), ("md", Radius.md), ("lg", Radius.lg)], id: \.0) { n, r in
+                        VStack(spacing: Space.s4) {
+                            RoundedRectangle(cornerRadius: r, style: .continuous).fill(Ink.ink.color.opacity(0.35)).frame(width: 44, height: 44)
+                            Text("\(n) \(Int(r))").loomText(.footnote)
+                        }
+                    }
+                    VStack(spacing: Space.s4) { Capsule().fill(Ink.ink.color.opacity(0.35)).frame(width: 44, height: 28); Text("capsule").loomText(.footnote) }
+                }
+            }
+            group("Type") {
+                VStack(alignment: .leading, spacing: Space.s4) {
+                    Text("Title 20 semibold").loomText(.title)
+                    Text("Headline 12 semibold").loomText(.headline)
+                    Text("Body 13 regular").loomText(.body)
+                    Text("Footnote 11 regular").loomText(.footnote)
+                    Text("Mono 1234567890 0.35 s").loomText(.mono)
+                }
+            }
+            group("Ink") {
+                HStack(spacing: Space.s8) {
+                    ForEach(Ink.allCases, id: \.self) { i in
+                        VStack(spacing: Space.s4) {
+                            RoundedRectangle(cornerRadius: Radius.sm, style: .continuous).fill(i.color).frame(width: 56, height: Height.h36)
+                            Text(String(describing: i)).loomText(.footnote)
+                        }
+                    }
+                }
+            }
+            group("Motion") {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(Motion.allCases, id: \.self) { m in
+                        Text("\(String(describing: m))  (\(m.spec.duration.formatted()), \(m.spec.bounce.formatted()))").loomText(.mono)
+                    }
+                    Text("glint  600 ms, 105°, 55% white").loomText(.mono)
+                    Text("press 0.97 · appear 0.94").loomText(.mono)
+                }
+            }
+            group("Keycap") { HStack(spacing: Space.s4) { Keycap("⌘"); Keycap("⇧"); Keycap("4") } }
+            group("Buttons") {
+                HStack(spacing: Space.s8) {
+                    Button("Quiet 28") {}.buttonStyle(QuietCapsuleButtonStyle())
+                    Button("Quiet 24") {}.buttonStyle(QuietCapsuleButtonStyle.small)
+                    Button("Done") { glintCount += 1 }.buttonStyle(ProminentButtonStyle()).glint(trigger: glintCount)
+                }
+            }
+            group("Hover fill (shown on)") {
+                Text("Row").loomText(.body).padding(Space.s8).background(Color(nsColor: .labelColor).opacity(0.06), in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)).hoverFill()
+            }
+            group("Card surface") {
+                VStack(alignment: .leading, spacing: Space.s8) {
+                    Text("Row one").loomText(.body)
+                    Text("Row two").loomText(.body)
+                }.padding(Space.s12).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
+            }
+            group("Glass + Lens") {
+                ZStack {
+                    LinearGradient(colors: [.orange, .pink, .purple, .blue], startPoint: .topLeading, endPoint: .bottomTrailing)
+                        .clipShape(RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
+                    HStack(spacing: Space.s4) {
+                        ForEach(0..<3, id: \.self) { i in
+                            ZStack {
+                                if selected == i { Lens().matchedGeometryEffect(id: "lens", in: lensNS) }
+                                Image(systemName: ["pencil", "rectangle", "textformat"][i])
+                                    .foregroundStyle(selected == i ? Ink.ink.color : Color.primary)
+                            }
+                            .frame(width: Height.h36, height: Height.h36)
+                            .contentShape(Rectangle())
+                            .onTapGesture { withAnimation(Motion.glide.animation) { selected = i } }
+                        }
+                    }
+                    .padding(Space.s4).glassSurface(radius: Radius.lg)
+                }.frame(height: 72)
+            }
+        }
+        .padding(Space.s24)
+        .frame(width: 440, alignment: .topLeading)
+        .background(scheme == .dark ? Color(white: 0.12) : Color(white: 0.96))
+        .environment(\.colorScheme, scheme)
+    }
+
+    private func group<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 6) { Text(title).loomText(.headline); content() }
+    }
+
+    private func bar(_ v: CGFloat, label: String, wide: Bool = false) -> some View {
+        VStack(spacing: Space.s4) {
+            RoundedRectangle(cornerRadius: 2).fill(Ink.ink.color).frame(width: wide ? 28 : v, height: wide ? v : Space.s8)
+            Text(label).loomText(.footnote)
+        }
+    }
+}
