@@ -58,7 +58,7 @@ private struct TabItem<ID: Hashable>: View {
         let showClose = onClose != nil && (hovering || selected)
         HStack(spacing: 6) {
             Image(systemName: tab.symbol).font(.system(size: 13, weight: .medium)).frame(width: 16)
-            Text(tab.title).lineLimit(1).frame(maxWidth: 180, alignment: .leading).fixedSize(horizontal: true, vertical: false)
+            Text(tab.title.count > 28 ? tab.title.prefix(27) + "…" : tab.title).lineLimit(1).truncationMode(.tail)
             if let note = tab.note {
                 Text(note).font(.system(size: 12)).foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.75)) : AnyShapeStyle(.secondary)).lineLimit(1)
             }
