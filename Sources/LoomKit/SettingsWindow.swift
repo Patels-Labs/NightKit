@@ -36,11 +36,17 @@ import SwiftUI
             window = w
         }
         NSApp.activate()
+        opened += 1
         window?.makeKeyAndOrderFront(nil)
         if let window { TrafficLights.place(window) }
     }
 
     public static var isOpen: Bool { window?.isVisible == true }
+    /// Counts opens: pages are built once, so ones showing live state (a login item, what's installed) re-read it
+    /// on `.onReceive(SettingsWindow.reopened)`.
+    private static var opened = 0 { didSet { NotificationCenter.default.post(name: reopenedName, object: nil) } }
+    private static let reopenedName = Notification.Name("LoomKit.SettingsWindow.reopened")
+    public static var reopened: NotificationCenter.Publisher { NotificationCenter.default.publisher(for: reopenedName) }
 }
 
 /// A page of Settings: its name, an SF Symbol and the tile colour behind it (as System Settings colours them).
@@ -82,6 +88,7 @@ public struct SettingsLayout<Page: SettingsPage, Detail: View>: View {
                     .opacity(on ? 1 : 0)
                     .offset(y: on || reduceMotion ? 0 : 8)
                     .allowsHitTesting(on)
+                    .disabled(!on)  // out of the key-view loop too
                     .accessibilityHidden(!on)
                     // The old page goes almost at once; the new one eases in.
                     .animation(on ? .easeOut(duration: 0.18) : .easeOut(duration: 0.06), value: on)
