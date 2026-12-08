@@ -35,6 +35,7 @@ Then depend on the `LoomKit` product.
 - `.hoverFill()`: 6% hover fill, press scales to 0.97 (macOS 26; interactive glass covers 27).
 - `.glint(trigger:)`: one 600 ms sweep per trigger change; Reduce Motion gives a 200 ms brighten.
 - `Surface.content`: the solid surface work sits on (light #EDEDF1, dark #161619).
+- `Surface.tile` / `.tileSurface()`: a card of content on `surface.content` (light white, dark #222226, radius 12).
 - `GlyphButtonStyle`: a bare glyph in a quiet capsule (hover fill, press scale).
 - `CapsuleTabs`: a glass tab strip; the selected tab rides an ink capsule that glides (`motion.glide`), close on hover.
 - `WindowGlass`: a window as one sheet of glass (non-opaque, tinted 40% toward the window background).
