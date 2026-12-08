@@ -37,6 +37,7 @@ Then depend on the `LoomKit` product.
 - `Surface.content`: the solid surface work sits on (light #EDEDF1, dark #161619).
 - `GlyphButtonStyle`: a bare glyph in a quiet capsule (hover fill, press scale).
 - `CapsuleTabs`: a glass tab strip; the selected tab rides an ink capsule that glides (`motion.glide`), close on hover.
+- `WindowGlass`: a window as one sheet of glass (non-opaque, tinted 40% toward the window background).
 - `Lens`: raised selection tile, for `matchedGeometryEffect` with `Motion.glide`.
 - `Gallery`: every token and primitive, light and dark. `swift run GalleryRender` writes `Docs/gallery-{light,dark}.png`.
 

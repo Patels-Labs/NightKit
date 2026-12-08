@@ -58,7 +58,7 @@ private struct TabItem<ID: Hashable>: View {
         let showClose = onClose != nil && (hovering || selected)
         HStack(spacing: 6) {
             Image(systemName: tab.symbol).font(.system(size: 13, weight: .medium)).frame(width: 16)
-            Text(tab.title).lineLimit(1)
+            Text(tab.title).lineLimit(1).frame(maxWidth: 180, alignment: .leading).fixedSize(horizontal: true, vertical: false)
             if let note = tab.note {
                 Text(note).font(.system(size: 12)).foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.75)) : AnyShapeStyle(.secondary)).lineLimit(1)
             }
@@ -68,7 +68,6 @@ private struct TabItem<ID: Hashable>: View {
         .padding(.leading, Space.s8)
         .padding(.trailing, showClose ? 26 : Space.s12)
         .frame(height: Height.h28)
-        .frame(maxWidth: 220)
         .background {
             if selected { Capsule().fill(Ink.ink.color).matchedGeometryEffect(id: "selection", in: ns) }
         }
