@@ -34,6 +34,9 @@ Then depend on the `LoomKit` product.
 - `QuietCapsuleButtonStyle` (28 pt, `.small` 24 pt) and `ProminentButtonStyle` (at most one per group).
 - `.hoverFill()`: 6% hover fill, press scales to 0.97 (macOS 26; interactive glass covers 27).
 - `.glint(trigger:)`: one 600 ms sweep per trigger change; Reduce Motion gives a 200 ms brighten.
+- `Surface.content`: the solid surface work sits on (light #EDEDF1, dark #161619).
+- `GlyphButtonStyle`: a bare glyph in a quiet capsule (hover fill, press scale).
+- `CapsuleTabs`: a glass tab strip; the selected tab rides an ink capsule that glides (`motion.glide`), close on hover.
 - `Lens`: raised selection tile, for `matchedGeometryEffect` with `Motion.glide`.
 - `Gallery`: every token and primitive, light and dark. `swift run GalleryRender` writes `Docs/gallery-{light,dark}.png`.
 

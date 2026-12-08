@@ -17,6 +17,7 @@ public struct GalleryPage: View {
     @Namespace private var lensNS
     @State private var selected = 1
     @State private var glintCount = 0
+    @State private var tab: Int? = 0
 
     public init(scheme: ColorScheme) { self.scheme = scheme }
 
@@ -99,6 +100,16 @@ public struct GalleryPage: View {
                     }
                     .padding(Space.s4).glassSurface(radius: Radius.lg)
                 }.frame(height: 72)
+            }
+            group("Capsule tabs + glyph buttons") {
+                HStack(spacing: Space.s8) {
+                    CapsuleTabs([CapsuleTab(id: 0, symbol: "sparkle", title: "Fix flaky tests"),
+                                 CapsuleTab(id: 1, symbol: "terminal", title: "Shell", note: "needs you")],
+                                selection: $tab, onClose: { _ in })
+                    Button {} label: { Image(systemName: "magnifyingglass") }.buttonStyle(GlyphButtonStyle(width: Height.h36))
+                }
+                .padding(Space.s8)
+                .background(Surface.content, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
             }
         }
         .padding(Space.s24)
