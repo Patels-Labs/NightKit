@@ -70,31 +70,31 @@ private struct TabItem<ID: Hashable>: View {
             if let note = tab.note {
                 Text(note).font(.system(size: 12)).foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.75)) : AnyShapeStyle(.secondary)).lineLimit(1)
             }
+            if showClose, let onClose {
+                // In the row, not an overlay: an overlay's button lost its clicks to the tab's tap.
+                Button(action: onClose) {
+                    Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
+                }
+                .buttonStyle(GlyphButtonStyle(width: 16, height: 16))
+                .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
+                .padding(.trailing, -Space.s4)
+                .accessibilityLabel("Close tab")
+                .transition(.opacity)
+            }
         }
         .loomText(.body)
         .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
         .padding(.leading, Space.s8)
-        .padding(.trailing, showClose ? 26 : tab.title.isEmpty ? Space.s8 : Space.s12)
+        .padding(.trailing, showClose ? Space.s8 : tab.title.isEmpty ? Space.s8 : Space.s12)
         .frame(height: Height.h28)
         .background {
             if selected { Capsule().fill(Ink.ink.color).matchedGeometryEffect(id: "selection", in: ns) }
         }
         .contentShape(Capsule())
         .onTapGesture(perform: pick)
-        .overlay(alignment: .trailing) {
-            if showClose, let onClose {
-                Button(action: onClose) {
-                    Image(systemName: "xmark").font(.system(size: 9, weight: .bold))
-                }
-                .buttonStyle(GlyphButtonStyle(width: 16, height: 16))
-                .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.secondary))
-                .padding(.trailing, 6)
-                .accessibilityLabel("Close tab")
-            }
-        }
         .onHover { hovering = $0 }
         .animation(Motion.snap.animation, value: showClose)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(tab.accessibilityLabel ?? [tab.title, tab.note].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }

@@ -14,6 +14,6 @@ public struct GlyphButtonStyle: ButtonStyle {
             .font(.system(size: 13, weight: .medium))
             .frame(width: width, height: height)
             .contentShape(Capsule())
-            .hoverFill(in: Capsule())
+            .hoverFill(in: Capsule(), pressed: configuration.isPressed)
     }
 }
