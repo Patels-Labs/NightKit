@@ -103,7 +103,8 @@ public struct GalleryPage: View {
             }
             group("Capsule tabs + glyph buttons") {
                 HStack(spacing: Space.s8) {
-                    CapsuleTabs([CapsuleTab(id: 0, symbol: "sparkle", title: "Fix flaky tests"),
+                    CapsuleTabs([CapsuleTab(id: -1, symbol: "square.grid.2x2", title: "", closable: false, accessibilityLabel: "All agents"),
+                                 CapsuleTab(id: 0, symbol: "sparkle", title: "Fix flaky tests"),
                                  CapsuleTab(id: 1, symbol: "terminal", title: "Shell", note: "needs you")],
                                 selection: $tab, onClose: { _ in })
                     Button {} label: { Image(systemName: "magnifyingglass") }.buttonStyle(GlyphButtonStyle(width: Height.h36))
