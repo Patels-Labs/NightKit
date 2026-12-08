@@ -67,6 +67,12 @@ public struct GalleryPage: View {
             }
             group("Keycap") { HStack(spacing: Space.s4) { Keycap("⌘"); Keycap("⇧"); Keycap("4") } }
             group("Meter") { VStack(spacing: Space.s8) { Meter(0.02); Meter(0.62); Meter(1) }.frame(width: 200) }
+            group("Syntax") {
+                HStack(spacing: Space.s8) {
+                    ForEach(Syntax.allCases, id: \.self) { Text(String(describing: $0)).foregroundStyle(Color(nsColor: $0.color)) }
+                }
+                .font(.system(size: 12, design: .monospaced))
+            }
             group("Buttons") {
                 HStack(spacing: Space.s8) {
                     Button("Quiet 28") {}.buttonStyle(QuietCapsuleButtonStyle())
