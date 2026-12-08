@@ -6,11 +6,17 @@ public struct CapsuleTab<ID: Hashable>: Identifiable {
     public let symbol: String
     public let title: String
     public let note: String?
-    public init(id: ID, symbol: String, title: String, note: String? = nil) {
+    /// False for a tab that's always there (an overview): it shows no close button.
+    public let closable: Bool
+    /// An empty `title` makes a glyph-only tab; `accessibilityLabel` then names it.
+    public let accessibilityLabel: String?
+    public init(id: ID, symbol: String, title: String, note: String? = nil, closable: Bool = true, accessibilityLabel: String? = nil) {
         self.id = id
         self.symbol = symbol
         self.title = title
         self.note = note
+        self.closable = closable
+        self.accessibilityLabel = accessibilityLabel
     }
 }
 
@@ -31,7 +37,7 @@ public struct CapsuleTabs<ID: Hashable>: View {
     public var body: some View {
         HStack(spacing: 0) {
             ForEach(tabs) { tab in
-                TabItem(tab: tab, selected: tab.id == selection, ns: ns, onClose: onClose.map { close in { close(tab.id) } }) {
+                TabItem(tab: tab, selected: tab.id == selection, ns: ns, onClose: tab.closable ? onClose.map { close in { close(tab.id) } } : nil) {
                     selection = tab.id
                 }
             }
@@ -58,7 +64,9 @@ private struct TabItem<ID: Hashable>: View {
         let showClose = onClose != nil && (hovering || selected)
         HStack(spacing: 6) {
             Image(systemName: tab.symbol).font(.system(size: 13, weight: .medium)).frame(width: 16)
-            Text(tab.title.count > 28 ? tab.title.prefix(27) + "…" : tab.title).lineLimit(1).truncationMode(.tail)
+            if !tab.title.isEmpty {
+                Text(tab.title.count > 28 ? tab.title.prefix(27) + "…" : tab.title).lineLimit(1).truncationMode(.tail)
+            }
             if let note = tab.note {
                 Text(note).font(.system(size: 12)).foregroundStyle(selected ? AnyShapeStyle(.white.opacity(0.75)) : AnyShapeStyle(.secondary)).lineLimit(1)
             }
@@ -66,7 +74,7 @@ private struct TabItem<ID: Hashable>: View {
         .loomText(.body)
         .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
         .padding(.leading, Space.s8)
-        .padding(.trailing, showClose ? 26 : Space.s12)
+        .padding(.trailing, showClose ? 26 : tab.title.isEmpty ? Space.s8 : Space.s12)
         .frame(height: Height.h28)
         .background {
             if selected { Capsule().fill(Ink.ink.color).matchedGeometryEffect(id: "selection", in: ns) }
@@ -87,6 +95,7 @@ private struct TabItem<ID: Hashable>: View {
         .onHover { hovering = $0 }
         .animation(Motion.snap.animation, value: showClose)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(tab.accessibilityLabel ?? [tab.title, tab.note].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
