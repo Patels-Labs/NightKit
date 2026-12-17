@@ -136,7 +136,10 @@ public struct ChoicePopover<Content: View>: View {
     }
 }
 
-/// A few choices side by side: the native segmented control.
+/// A few choices side by side, as iOS 26's segmented control draws them: a capsule track, the chosen one on a grey
+/// capsule thumb (no accent, no separators). When the choice changes the thumb lifts into a clear Liquid Glass lens under
+/// the words, glides across and settles back to grey. `fill` shares the width it's given (a popover); otherwise each
+/// segment is its words plus 12 pt a side.
 public struct ChoiceTrack: View {
     public struct Option: Identifiable, Equatable {
         public let id: String
@@ -149,19 +152,83 @@ public struct ChoiceTrack: View {
     let label: String
     let fill: Bool
     let pick: (String) -> Void
+    @Namespace private var ns
+    @State private var lifted = false
+    @State private var settling: Task<Void, Never>?
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// `fill`: small and sharing the width it's given (in a popover), not its natural width (in a settings row).
     public init(_ label: String, options: [Option], chosen: String, fill: Bool = false, pick: @escaping (String) -> Void) {
         (self.label, self.options, self.chosen, self.fill, self.pick) = (label, options, chosen, fill, pick)
     }
 
     public var body: some View {
-        let picker = Picker(label, selection: Binding(get: { chosen }, set: pick)) {
-            ForEach(options) { Text($0.name).tag($0.id) }
+        let has = options.contains { $0.id == chosen }
+        segments
+            .background {
+                ZStack {
+                    // At rest: the grey thumb, under the words.
+                    Capsule()
+                        .fill(scheme == .dark ? Color.white.opacity(0.2) : Color.white)
+                        .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.12), radius: 1.5, y: 0.5)
+                        .opacity(has && !lifted ? 1 : 0)
+                    // Moving: a clear Liquid Glass lens, a little larger, as the iOS thumb lifts while it travels. Under
+                    // the words, so they read through it.
+                    if lifted {
+                        Color.clear
+                            .glassEffect(.clear, in: Capsule())
+                            .scaleEffect(x: 1.06, y: 1.18)
+                            .transition(.opacity)
+                    }
+                }
+                .matchedGeometryEffect(id: chosen, in: ns, properties: .frame, isSource: false)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+            .animation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.15), value: chosen)
+            .padding(2)
+            .background(Color.primary.opacity(scheme == .dark ? 0.1 : 0.06), in: Capsule())
+            .opacity(enabled ? 1 : 0.4)
+            .onChange(of: chosen) { lift() }
+            .onDisappear { settling?.cancel(); lifted = false }
+            .accessibilityRepresentation {
+                Picker(label, selection: Binding(get: { chosen }, set: pick)) {
+                    ForEach(options) { Text($0.name).tag($0.id) }
+                }
+                .pickerStyle(.segmented)
+            }
+    }
+
+    private var segments: some View {
+        HStack(spacing: 0) {
+            ForEach(options) { o in
+                let on = o.id == chosen
+                Button { if o.id != chosen { pick(o.id) } } label: {
+                    // Room for the semibold name always, so choosing never changes the width.
+                    Text(o.name).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize().hidden()
+                        .overlay { Text(o.name).font(.system(size: 12, weight: on ? .semibold : .regular)).lineLimit(1).fixedSize() }
+                        .padding(.horizontal, Space.s12)
+                        .frame(maxWidth: fill ? .infinity : nil)
+                        .frame(height: Height.h24)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .matchedGeometryEffect(id: o.id, in: ns, properties: .frame, isSource: true)
+            }
         }
-        .pickerStyle(.segmented)
-        .labelsHidden()
-        if fill { picker.controlSize(.small).frame(maxWidth: .infinity) } else { picker.fixedSize() }
+        .fixedSize(horizontal: !fill, vertical: true)
+    }
+
+    /// The thumb lifts into the lens while it travels, then settles: whenever the choice changes, from here or elsewhere.
+    private func lift() {
+        guard !reduceMotion else { return }
+        withAnimation(.spring(duration: 0.16)) { lifted = true }
+        settling?.cancel()
+        settling = Task {
+            try? await Task.sleep(for: .milliseconds(380))
+            if !Task.isCancelled { withAnimation(.spring(duration: 0.25)) { lifted = false } }
+        }
     }
 }
 
