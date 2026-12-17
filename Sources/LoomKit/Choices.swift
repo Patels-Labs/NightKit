@@ -47,7 +47,7 @@ public struct MenuChip<Label: View>: View {
     }
 }
 
-/// A choice in a card: a name and what it means, a check in ink on the chosen one. 42 pt (more when the detail
+/// A choice in a card: a name and what it means, the chosen one on the lens. 42 pt (more when the detail
 /// wraps), 8 pt sides inside the card's 4, a 6% fill on hover.
 public struct ChoiceRow: View {
     let symbol: String?
@@ -69,16 +69,15 @@ public struct ChoiceRow: View {
                         .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).loomText(.body)
+                    Text(title).loomText(.body).fontWeight(chosen ? .semibold : .regular)
                     if !detail.isEmpty { Text(detail).loomText(.footnote).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
                 }
                 .padding(.vertical, 6)
-                Spacer(minLength: Space.s8)
-                Image(systemName: "checkmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(Ink.ink.color)
-                    .opacity(chosen ? 1 : 0).accessibilityHidden(true)
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, Space.s8)
             .frame(minHeight: detail.isEmpty ? 34 : 42)
+            .background { if chosen { TrackLens(radius: Radius.sm) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(Press())
@@ -88,6 +87,22 @@ public struct ChoiceRow: View {
     private struct Press: ButtonStyle {
         func makeBody(configuration: Configuration) -> some View {
             configuration.label.hoverFill(radius: Radius.sm, pressed: configuration.isPressed)
+        }
+    }
+}
+
+/// The lens a selection sits under in Loom's own controls (§2): no colour, a raised tile. Dark: 16% brighter with a
+/// 0.5 pt highlight edge. Light: white with a hairline shadow, as a native segmented control's chosen segment is.
+public struct TrackLens: View {
+    let radius: CGFloat
+    @Environment(\.colorScheme) private var scheme
+    public init(radius: CGFloat) { self.radius = radius }
+    public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        if scheme == .dark {
+            shape.fill(.white.opacity(0.16)).overlay { shape.strokeBorder(.white.opacity(0.22), lineWidth: 0.5) }
+        } else {
+            shape.fill(.white).shadow(color: .black.opacity(0.14), radius: 1, y: 0.5)
         }
     }
 }
@@ -113,15 +128,15 @@ public struct ChoicePopover<Content: View>: View {
     }
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).loomText(.headline).padding(.horizontal, Space.s12)
+            Text(title).loomText(.headline).padding(.horizontal, Space.s12).padding(.top, Space.s4)
             ChoiceCard { content }
         }
-        .padding(Space.s16)
+        .padding(Space.s8)  // concentric: the popover's corner, less 8, is the card's 12
         .frame(width: width)
     }
 }
 
-/// A few choices side by side, the chosen one in an ink capsule that glides to it (`motion.glide`), as the tabs'
+/// A few choices side by side, the chosen one under a lens that glides to it (`motion.glide`), as the tabs'
 /// selection does. Each segment keeps 12 pt either side of its words and shares what's left. Native segmented
 /// controls keep their own look; this is for Loom's own surfaces.
 public struct ChoiceTrack: View {
@@ -136,6 +151,7 @@ public struct ChoiceTrack: View {
     let label: String
     let pick: (String) -> Void
     @Namespace private var ns
+    @Environment(\.isEnabled) private var enabled
 
     public init(_ label: String, options: [Option], chosen: String, pick: @escaping (String) -> Void) {
         (self.label, self.options, self.chosen, self.pick) = (label, options, chosen, pick)
@@ -151,14 +167,14 @@ public struct ChoiceTrack: View {
                         .overlay {
                             Text(o.name)
                                 .font(.system(size: 12, weight: on ? .semibold : .regular))
-                                .foregroundStyle(on ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                                .foregroundStyle(.primary)  // the lens and weight say chosen; an accent on white would wash out
                                 .lineLimit(1)
                                 .fixedSize()
                         }
                         .padding(.horizontal, Space.s12)
                         .frame(maxWidth: .infinity)
                         .frame(height: Height.h24)
-                        .background { if on { Capsule().fill(Ink.ink.color).matchedGeometryEffect(id: "chosen", in: ns) } }
+                        .background { if on { TrackLens(radius: Height.h24 / 2).matchedGeometryEffect(id: "lens", in: ns) } }
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -166,21 +182,19 @@ public struct ChoiceTrack: View {
             }
         }
         .padding(2)
-        .background(Color.primary.opacity(0.08), in: Capsule())
+        .background(Color.primary.opacity(0.07), in: Capsule())
+        .opacity(enabled ? 1 : 0.4)
         .animation(Motion.glide.animation, value: chosen)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
     }
 }
 
-/// Loom's switch: 32 × 18, the track fills with ink, the knob glides (`motion.glide`) and stretches while held,
-/// as a native switch does. Reduce Motion: it moves, without the stretch.
+/// A switch: the native one (its Liquid Glass knob and motion are the system's), small as the design asks, in the
+/// accent. Wrapped so every switch in Loom is the same.
 public struct LoomSwitch: View {
     @Binding var isOn: Bool
     let label: String
-    @State private var held = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.isEnabled) private var enabled
 
     public init(_ label: String, isOn: Binding<Bool>) {
         self.label = label
@@ -188,39 +202,10 @@ public struct LoomSwitch: View {
     }
 
     public var body: some View {
-        let knob: CGFloat = held && !reduceMotion ? 18 : 14
-        Capsule()
-            .fill(isOn ? AnyShapeStyle(Ink.ink.color) : AnyShapeStyle(Color.primary.opacity(0.12)))
-            .frame(width: 32, height: 18)
-            .overlay(alignment: isOn ? .trailing : .leading) {
-                Capsule().fill(.white)
-                    .frame(width: knob, height: 14)
-                    .shadow(color: .black.opacity(0.25), radius: 1, y: 0.5)
-                    .padding(2)
-            }
-            .opacity(enabled ? 1 : 0.4)
-            .contentShape(Capsule())
-            .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { v in
-                    guard enabled else { return }
-                    let inside = CGRect(x: -4, y: -4, width: 40, height: 26).contains(v.location)
-                    if held != inside { withAnimation(Motion.snap.animation) { held = inside } }
-                }
-                .onEnded { v in
-                    // Released off the switch (or disabled): no change, as with a native one.
-                    let toggles = enabled && CGRect(x: -4, y: -4, width: 40, height: 26).contains(v.location)
-                    withAnimation(Motion.glide.animation) {
-                        held = false
-                        if toggles { isOn.toggle() }
-                    }
-                })
-            .focusable(enabled)
-            .onKeyPress(.space) { guard enabled else { return .ignored }; isOn.toggle(); return .handled }
-            .animation(Motion.glide.animation, value: isOn)
-            .accessibilityElement()
-            .accessibilityLabel(label)
-            .accessibilityValue(isOn ? "on" : "off")
-            .accessibilityAddTraits(.isToggle)
-            .accessibilityAction { if enabled { isOn.toggle() } }
+        Toggle(label, isOn: $isOn)
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .labelsHidden()
+            .tint(Ink.ink.color)
     }
 }
