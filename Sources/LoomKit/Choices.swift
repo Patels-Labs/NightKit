@@ -136,10 +136,11 @@ public struct ChoicePopover<Content: View>: View {
     }
 }
 
-/// A few choices side by side, as iOS 26's segmented control draws them: a capsule track, the chosen one on a grey
-/// capsule thumb (no accent, no separators). When the choice changes the thumb lifts into a clear Liquid Glass lens under
-/// the words, glides across and settles back to grey. `fill` shares the width it's given (a popover); otherwise each
-/// segment is its words plus 12 pt a side.
+/// A few choices side by side, as iOS 26's segmented control: a capsule track, the chosen one on a grey capsule thumb
+/// (no accent, no separators). Press the thumb and it swells into a clear Liquid Glass lens that follows the pointer
+/// as you drag; let go and it snaps to the nearest segment and settles back to grey. A tap on another segment sends
+/// the lens gliding there. `fill` shares the width it's given (a popover); otherwise each segment is its words plus
+/// 12 pt a side.
 public struct ChoiceTrack: View {
     public struct Option: Identifiable, Equatable {
         public let id: String
@@ -154,7 +155,15 @@ public struct ChoiceTrack: View {
     let pick: (String) -> Void
     @State private var frames: [String: CGRect] = [:]
     @State private var lifted = false
+    /// The lens's centre while it's being dragged; nil otherwise.
+    @State private var dragX: CGFloat?
+    @State private var grab: CGFloat = 0
+    @State private var pressing = false
+    @State private var onThumb = false
+    /// A drag just let go onto a new segment: that change already settles, so it doesn't lift again.
+    @State private var landing = false
     @State private var settling: Task<Void, Never>?
+    @GestureState private var held = false
     @Environment(\.isEnabled) private var enabled
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -164,39 +173,22 @@ public struct ChoiceTrack: View {
     }
 
     public var body: some View {
-        let has = options.contains { $0.id == chosen }
         segments
             .background(alignment: .topLeading) {
-                if let f = frames[chosen], has {
-                ZStack {
-                    // At rest: the grey thumb, under the words.
-                    Capsule()
-                        .fill(scheme == .dark ? Color.white.opacity(0.2) : Color.white)
-                        .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.12), radius: 1.5, y: 0.5)
-                        .opacity(lifted ? 0 : 1)
-                    // Moving: a clear Liquid Glass lens, a little larger, as the iOS thumb lifts while it travels. Under
-                    // the words, so they read through it.
-                    Color.clear
-                        .glassEffect(.clear, in: Capsule())
-                        .overlay { Capsule().strokeBorder(.white.opacity(scheme == .dark ? 0.28 : 0.7), lineWidth: 0.5) }  // its rim catching the light
-                        .scaleEffect(x: lifted ? 1.12 : 1, y: lifted ? 1.4 : 1)
-                        .opacity(lifted ? 1 : 0)
-                }
-                // Placed on the chosen segment's measured frame, so the move is a plain offset and width change and glides.
-                .frame(width: f.width, height: f.height)
-                .padding(.leading, f.minX)  // layout, not .offset: the glass layer follows layout as it animates
-                .padding(.top, f.minY)
-                .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.18), value: chosen)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-                .transition(.identity)  // first shown: there, not faded in
-                }
+                if let f = frames[chosen], options.contains(where: { $0.id == chosen }) { thumb(f) }
             }
+            .gesture(drag, including: enabled ? .all : .none)
             .padding(2)
             .background(Color.primary.opacity(scheme == .dark ? 0.1 : 0.06), in: Capsule())
             .opacity(enabled ? 1 : 0.4)
             .onChange(of: chosen) { lift() }
-            .onDisappear { settling?.cancel(); lifted = false }
+            // A press that ends without a release (the view goes, the window loses the mouse): let it all go.
+            .onChange(of: held) { if !held, pressing { pressing = false; onThumb = false; dragX = nil; settle() } }
+            .onDisappear { settling?.cancel(); lifted = false; dragX = nil; pressing = false; onThumb = false }
+            .focusable(enabled, interactions: .activate)  // keyboard focus only: a click goes to the drag
+            .focusEffectDisabled()
+            .onKeyPress(.leftArrow) { step(-1) }
+            .onKeyPress(.rightArrow) { step(1) }
             .accessibilityRepresentation {
                 Picker(label, selection: Binding(get: { chosen }, set: pick)) {
                     ForEach(options) { Text($0.name).tag($0.id) }
@@ -209,42 +201,131 @@ public struct ChoiceTrack: View {
         HStack(spacing: 0) {
             ForEach(options) { o in
                 let on = o.id == chosen
-                Button { if o.id != chosen { pick(o.id) } } label: {
-                    // Room for the semibold name always, so choosing never changes the width.
-                    Text(o.name).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize().hidden()
-                        .overlay { Text(o.name).font(.system(size: 12, weight: on ? .semibold : .regular)).lineLimit(1).fixedSize() }
-                        .padding(.horizontal, Space.s12)
-                        .frame(maxWidth: fill ? .infinity : nil)
-                        .frame(height: Height.h24)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(Self.space)) }) { frames[o.id] = $0 }
+                // Room for the semibold name always, so choosing never changes the width.
+                Text(o.name).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize().hidden()
+                    .overlay { Text(o.name).font(.system(size: 12, weight: on ? .semibold : .regular)).lineLimit(1).fixedSize() }
+                    .padding(.horizontal, Space.s12)
+                    .frame(maxWidth: fill ? .infinity : nil)
+                    .frame(height: Height.h24)
+                    .contentShape(Rectangle())
+                    .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(Self.space)) }) { frames[o.id] = $0 }
             }
         }
         .fixedSize(horizontal: !fill, vertical: true)
         .coordinateSpace(.named(Self.space))
     }
 
+    /// The grey thumb at rest; while pressed or moving, the clear lens (always there, faded, so it rides the motion).
+    private func thumb(_ f: CGRect) -> some View {
+        let x = dragX.map { $0 - f.width / 2 } ?? f.minX
+        return ZStack {
+            Capsule()
+                .fill(scheme == .dark ? Color.white.opacity(0.2) : Color.white)
+                .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.12), radius: 1.5, y: 0.5)
+                .opacity(lifted ? 0 : 1)
+            Color.clear
+                .glassEffect(.clear, in: Capsule())
+                .overlay { Capsule().strokeBorder(.white.opacity(scheme == .dark ? 0.28 : 0.7), lineWidth: 0.5) }
+                .scaleEffect(x: lifted ? 1.1 : 1, y: lifted ? 1.38 : 1)
+                .opacity(lifted ? 1 : 0)
+        }
+        .frame(width: f.width, height: f.height)
+        .padding(.leading, x)  // layout, not .offset, so the glass follows
+        .padding(.top, f.minY)
+        .animation(reduceMotion ? nil : dragX == nil ? .spring(duration: 0.45, bounce: 0.18) : .interactiveSpring(response: 0.14, dampingFraction: 0.86), value: x)
+        .animation(reduceMotion ? nil : .spring(duration: 0.22), value: lifted)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .transition(.identity)
+    }
+
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
+            .updating($held) { _, held, _ in held = true }
+            .onChanged { v in
+                guard let f = frames[chosen] else { return }
+                if !pressing {
+                    pressing = true
+                    onThumb = f.insetBy(dx: -4, dy: -4).contains(v.startLocation)
+                    if onThumb {
+                        grab = v.startLocation.x - f.midX
+                        settling?.cancel()
+                        if !reduceMotion { lifted = true }
+                    }
+                }
+                if onThumb { dragX = rubberBand(v.location.x - grab) }
+            }
+            .onEnded { v in
+                defer { pressing = false; onThumb = false }
+                if onThumb, let x = dragX {
+                    let target = nearest(to: x)
+                    dragX = nil
+                    if target != chosen { landing = true; pick(target) }
+                    settle(after: 90)  // let go: it deflates as it slides home, as iOS's does (even if the owner keeps the old choice)
+                } else if let id = options.first(where: { frames[$0.id]?.contains(CGPoint(x: v.location.x, y: frames[$0.id]?.midY ?? 0)) == true })?.id, id != chosen {
+                    pick(id)  // a tap, or a drag that began off the thumb: where it ends
+                }
+            }
+    }
+
+    /// The lens's centre, held within the first and last segments' centres, stretching a little past them.
+    private func rubberBand(_ x: CGFloat) -> CGFloat {
+        let centres = options.compactMap { frames[$0.id]?.midX }
+        guard let lo = centres.min(), let hi = centres.max() else { return x }
+        if x < lo { return lo - (lo - x) * 0.25 }
+        if x > hi { return hi + (x - hi) * 0.25 }
+        return x
+    }
+
+    private func nearest(to x: CGFloat) -> String {
+        options.min { abs((frames[$0.id]?.midX ?? .infinity) - x) < abs((frames[$1.id]?.midX ?? .infinity) - x) }?.id ?? chosen
+    }
+
     private static let space = "ChoiceTrack"
 
-    /// The thumb lifts into the lens while it travels, then settles: whenever the choice changes, from here or elsewhere.
+    private func step(_ by: Int) -> KeyPress.Result {
+        guard let i = options.firstIndex(where: { $0.id == chosen }), options.indices.contains(i + by) else { return .ignored }
+        pick(options[i + by].id)
+        return .handled
+    }
+
+    /// A change of choice: the thumb lifts into the lens while it travels, then settles.
     private func lift() {
-        guard !reduceMotion else { return }
-        withAnimation(.spring(duration: 0.16)) { lifted = true }
+        if landing { landing = false; return }
+        guard !reduceMotion, dragX == nil, !pressing else { return }
+        lifted = true
+        settle(after: 260)  // a tap: lifts, travels, drops as it arrives
+    }
+
+    private func settle(after ms: Int = 90) {
         settling?.cancel()
         settling = Task {
-            try? await Task.sleep(for: .milliseconds(500))
-            if !Task.isCancelled { withAnimation(.spring(duration: 0.25)) { lifted = false } }
+            try? await Task.sleep(for: .milliseconds(ms))
+            if !Task.isCancelled { lifted = false }
         }
     }
 }
 
-/// A switch: the native one (its Liquid Glass knob and motion are the system's), small as the design asks, in the
-/// accent. Wrapped so every switch in Loom is the same.
+/// A switch, as iOS 26's: a capsule track in the accent when on, a white pill knob. Press and the knob swells into a
+/// clear Liquid Glass lens you can drag, the track's colour following how far across it is; let go (or tap) and it
+/// snaps to a side and settles back into the knob.
 public struct LoomSwitch: View {
     @Binding var isOn: Bool
     let label: String
+    @State private var lifted = false
+    @State private var dragX: CGFloat?
+    @State private var grab: CGFloat = 0
+    @State private var pressing = false
+    @State private var moved = false
+    @State private var settling: Task<Void, Never>?
+    @GestureState private var held = false
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let width: CGFloat = 48, height: CGFloat = 22, knob: CGFloat = 30, inset: CGFloat = 2
+    private var offX: CGFloat { Self.inset + Self.knob / 2 }
+    private var onX: CGFloat { Self.width - Self.inset - Self.knob / 2 }
 
     public init(_ label: String, isOn: Binding<Bool>) {
         self.label = label
@@ -252,10 +333,69 @@ public struct LoomSwitch: View {
     }
 
     public var body: some View {
-        Toggle(label, isOn: $isOn)
-            .toggleStyle(.switch)
-            .controlSize(.small)
-            .labelsHidden()
-            .tint(Ink.ink.color)
+        let cx = dragX ?? (isOn ? onX : offX)
+        let t = min(1, max(0, (cx - offX) / (onX - offX)))
+        ZStack(alignment: .topLeading) {
+            Capsule().fill(scheme == .dark ? Color.white.opacity(0.2) : Color.black.opacity(0.1))
+            Capsule().fill(Ink.ink.color).opacity(t)
+            ZStack {
+                Capsule().fill(.white).shadow(color: .black.opacity(0.2), radius: 1.5, y: 1).opacity(lifted ? 0 : 1)
+                Color.clear
+                    .glassEffect(.clear, in: Capsule())
+                    .overlay { Capsule().strokeBorder(.white.opacity(scheme == .dark ? 0.3 : 0.75), lineWidth: 0.5) }
+                    .opacity(lifted ? 1 : 0)
+            }
+            .frame(width: Self.knob, height: Self.height - 2 * Self.inset)
+            .scaleEffect(x: lifted ? 1.4 : 1, y: lifted ? 1.6 : 1)
+            .padding(.leading, cx - Self.knob / 2)  // layout, not .offset, so the glass follows
+            .padding(.top, Self.inset)
+        }
+        .frame(width: Self.width, height: Self.height)
+        .animation(reduceMotion ? nil : dragX == nil ? .spring(duration: 0.4, bounce: 0.2) : .interactiveSpring(response: 0.14, dampingFraction: 0.86), value: cx)
+        .animation(reduceMotion ? nil : .spring(duration: 0.22), value: lifted)
+        .contentShape(Capsule())
+        .gesture(drag, including: enabled ? .all : .none)
+        .opacity(enabled ? 1 : 0.5)
+        .onChange(of: held) { if !held, pressing { pressing = false; moved = false; dragX = nil; settle() } }
+        .onDisappear { settling?.cancel(); lifted = false; dragX = nil; pressing = false; moved = false }
+        .focusable(enabled, interactions: .activate)  // keyboard focus only: a click goes to the drag
+        .focusEffectDisabled()
+        .onKeyPress(.space) { isOn.toggle(); return .handled }
+        .accessibilityRepresentation { Toggle(label, isOn: $isOn) }
+    }
+
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .updating($held) { _, held, _ in held = true }
+            .onChanged { v in
+                if !pressing {
+                    pressing = true
+                    moved = false
+                    grab = v.startLocation.x - (isOn ? onX : offX)
+                    settling?.cancel()
+                    if !reduceMotion { lifted = true }
+                }
+                if abs(v.translation.width) > 3 { moved = true }
+                if moved { dragX = min(onX + 3, max(offX - 3, v.location.x - grab)) }
+            }
+            .onEnded { _ in
+                defer { pressing = false }
+                if moved, let x = dragX {
+                    let on = x > (offX + onX) / 2
+                    dragX = nil
+                    if on != isOn { isOn = on }
+                } else {
+                    isOn.toggle()
+                }
+                settle()
+            }
+    }
+
+    private func settle() {
+        settling?.cancel()
+        settling = Task {
+            try? await Task.sleep(for: .milliseconds(moved ? 90 : 200))  // a drag deflates as it lands; a tap shows its slide first
+            if !Task.isCancelled { lifted = false }
+        }
     }
 }
