@@ -160,8 +160,10 @@ public struct ChoiceTrack: View {
     @State private var grab: CGFloat = 0
     @State private var pressing = false
     @State private var onThumb = false
-    /// A drag just let go onto a new segment: that change already settles, so it doesn't lift again.
-    @State private var landing = false
+    /// Where the thumb was sent, while its owner catches up (a saved setting, an agent's answer): it keeps going there
+    /// rather than sliding back to the old choice for those frames.
+    @State private var heading: String?
+    @State private var expiring: Task<Void, Never>?
     @State private var settling: Task<Void, Never>?
     @GestureState private var held = false
     @Environment(\.isEnabled) private var enabled
@@ -175,16 +177,22 @@ public struct ChoiceTrack: View {
     public var body: some View {
         segments
             .background(alignment: .topLeading) {
-                if let f = frames[chosen], options.contains(where: { $0.id == chosen }) { thumb(f) }
+                if let f = frames[shown], options.contains(where: { $0.id == shown }) { thumb(f) }
             }
             .gesture(drag, including: enabled ? .all : .none)
             .padding(2)
             .background(Color.primary.opacity(scheme == .dark ? 0.1 : 0.06), in: Capsule())
             .opacity(enabled ? 1 : 0.4)
-            .onChange(of: chosen) { lift() }
+            .onChange(of: chosen) {
+                if let h = heading {  // our own pick arriving (or another): it's already on its way
+                    if chosen == h { heading = nil; expiring?.cancel() }
+                    return
+                }
+                lift()
+            }
             // A press that ends without a release (the view goes, the window loses the mouse): let it all go.
             .onChange(of: held) { if !held, pressing { pressing = false; onThumb = false; dragX = nil; settle() } }
-            .onDisappear { settling?.cancel(); lifted = false; dragX = nil; pressing = false; onThumb = false }
+            .onDisappear { settling?.cancel(); expiring?.cancel(); lifted = false; dragX = nil; pressing = false; onThumb = false; heading = nil }
             .focusable(enabled, interactions: .activate)  // keyboard focus only: a click goes to the drag
             .focusEffectDisabled()
             .onKeyPress(.leftArrow) { step(-1) }
@@ -200,7 +208,7 @@ public struct ChoiceTrack: View {
     private var segments: some View {
         HStack(spacing: 0) {
             ForEach(options) { o in
-                let on = o.id == chosen
+                let on = o.id == shown
                 // Room for the semibold name always, so choosing never changes the width.
                 Text(o.name).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize().hidden()
                     .overlay { Text(o.name).font(.system(size: 12, weight: on ? .semibold : .regular)).lineLimit(1).fixedSize() }
@@ -243,7 +251,7 @@ public struct ChoiceTrack: View {
         DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
             .updating($held) { _, held, _ in held = true }
             .onChanged { v in
-                guard let f = frames[chosen] else { return }
+                guard let f = frames[shown] else { return }
                 if !pressing {
                     pressing = true
                     onThumb = f.insetBy(dx: -4, dy: -4).contains(v.startLocation)
@@ -260,10 +268,11 @@ public struct ChoiceTrack: View {
                 if onThumb, let x = dragX {
                     let target = nearest(to: x)
                     dragX = nil
-                    if target != chosen { landing = true; pick(target) }
-                    settle(after: 90)  // let go: it deflates as it slides home, as iOS's does (even if the owner keeps the old choice)
-                } else if let id = options.first(where: { frames[$0.id]?.contains(CGPoint(x: v.location.x, y: frames[$0.id]?.midY ?? 0)) == true })?.id, id != chosen {
-                    pick(id)  // a tap, or a drag that began off the thumb: where it ends
+                    if target != shown { send(target) }
+                    settle(after: 90)  // let go: it deflates as it slides home, as iOS's does
+                } else if let id = options.first(where: { frames[$0.id]?.contains(CGPoint(x: v.location.x, y: frames[$0.id]?.midY ?? 0)) == true })?.id, id != shown {
+                    send(id)  // a tap, or a drag that began off the thumb: where it ends
+                    if !reduceMotion { lifted = true; settle(after: 260) }  // lifts, travels, drops as it arrives
                 }
             }
     }
@@ -278,20 +287,35 @@ public struct ChoiceTrack: View {
     }
 
     private func nearest(to x: CGFloat) -> String {
-        options.min { abs((frames[$0.id]?.midX ?? .infinity) - x) < abs((frames[$1.id]?.midX ?? .infinity) - x) }?.id ?? chosen
+        options.min { abs((frames[$0.id]?.midX ?? .infinity) - x) < abs((frames[$1.id]?.midX ?? .infinity) - x) }?.id ?? shown
     }
 
     private static let space = "ChoiceTrack"
 
     private func step(_ by: Int) -> KeyPress.Result {
-        guard let i = options.firstIndex(where: { $0.id == chosen }), options.indices.contains(i + by) else { return .ignored }
-        pick(options[i + by].id)
+        guard let i = options.firstIndex(where: { $0.id == shown }), options.indices.contains(i + by) else { return .ignored }
+        send(options[i + by].id)
+        if !reduceMotion { lifted = true; settle(after: 260) }
         return .handled
+    }
+
+    /// The choice the thumb shows: where it was sent, until the owner's choice catches up.
+    private var shown: String { heading ?? chosen }
+
+    /// Sends the thumb to `id` and asks the owner for it. If the owner never takes it, the thumb goes back after a second.
+    private func send(_ id: String) {
+        heading = id
+        pick(id)
+        if chosen == id { heading = nil; return }
+        expiring?.cancel()
+        expiring = Task {
+            try? await Task.sleep(for: .seconds(1))
+            if !Task.isCancelled { heading = nil }
+        }
     }
 
     /// A change of choice: the thumb lifts into the lens while it travels, then settles.
     private func lift() {
-        if landing { landing = false; return }
         guard !reduceMotion, dragX == nil, !pressing else { return }
         lifted = true
         settle(after: 260)  // a tap: lifts, travels, drops as it arrives
@@ -318,6 +342,9 @@ public struct LoomSwitch: View {
     @State private var pressing = false
     @State private var moved = false
     @State private var settling: Task<Void, Never>?
+    /// Where the knob was sent, while the owner catches up (a request to the daemon): it stays there meanwhile.
+    @State private var heading: Bool?
+    @State private var expiring: Task<Void, Never>?
     @GestureState private var held = false
     @Environment(\.isEnabled) private var enabled
     @Environment(\.colorScheme) private var scheme
@@ -333,7 +360,7 @@ public struct LoomSwitch: View {
     }
 
     public var body: some View {
-        let cx = dragX ?? (isOn ? onX : offX)
+        let cx = dragX ?? (shown ? onX : offX)
         let t = min(1, max(0, (cx - offX) / (onX - offX)))
         ZStack(alignment: .topLeading) {
             Capsule().fill(scheme == .dark ? Color.white.opacity(0.2) : Color.black.opacity(0.1))
@@ -357,10 +384,11 @@ public struct LoomSwitch: View {
         .gesture(drag, including: enabled ? .all : .none)
         .opacity(enabled ? 1 : 0.5)
         .onChange(of: held) { if !held, pressing { pressing = false; moved = false; dragX = nil; settle() } }
-        .onDisappear { settling?.cancel(); lifted = false; dragX = nil; pressing = false; moved = false }
+        .onChange(of: isOn) { if isOn == heading { heading = nil; expiring?.cancel() } }
+        .onDisappear { settling?.cancel(); expiring?.cancel(); lifted = false; dragX = nil; pressing = false; moved = false; heading = nil }
         .focusable(enabled, interactions: .activate)  // keyboard focus only: a click goes to the drag
         .focusEffectDisabled()
-        .onKeyPress(.space) { isOn.toggle(); return .handled }
+        .onKeyPress(.space) { send(!shown); return .handled }
         .accessibilityRepresentation { Toggle(label, isOn: $isOn) }
     }
 
@@ -371,7 +399,7 @@ public struct LoomSwitch: View {
                 if !pressing {
                     pressing = true
                     moved = false
-                    grab = v.startLocation.x - (isOn ? onX : offX)
+                    grab = v.startLocation.x - (shown ? onX : offX)
                     settling?.cancel()
                     if !reduceMotion { lifted = true }
                 }
@@ -383,12 +411,25 @@ public struct LoomSwitch: View {
                 if moved, let x = dragX {
                     let on = x > (offX + onX) / 2
                     dragX = nil
-                    if on != isOn { isOn = on }
+                    if on != shown { send(on) }
                 } else {
-                    isOn.toggle()
+                    send(!shown)
                 }
                 settle()
             }
+    }
+
+    private var shown: Bool { heading ?? isOn }
+
+    private func send(_ on: Bool) {
+        heading = on
+        isOn = on
+        if isOn == on { heading = nil; return }
+        expiring?.cancel()
+        expiring = Task {
+            try? await Task.sleep(for: .seconds(1))
+            if !Task.isCancelled { heading = nil }
+        }
     }
 
     private func settle() {
