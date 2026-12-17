@@ -26,7 +26,11 @@ import SwiftUI
             let glass = NSGlassEffectView(frame: CGRect(origin: .zero, size: size))
             glass.tintColor = WindowTint.color  // frosted enough to read over anything, or more as the user chose
             tintWatch = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak glass] _ in
-                MainActor.assumeIsolated { if glass?.tintColor != WindowTint.color { glass?.tintColor = WindowTint.color } }
+                MainActor.assumeIsolated {
+                    guard WindowTint.chosen != tinted else { return }  // only a change of the setting acts
+                    tinted = WindowTint.chosen
+                    glass?.tintColor = WindowTint.color
+                }
             }
             let host = NSHostingView(rootView: content().frame(width: size.width, height: size.height).ignoresSafeArea())
             host.sizingOptions = []
@@ -45,6 +49,7 @@ import SwiftUI
     }
 
     private static var tintWatch: NSObjectProtocol?
+    private static var tinted = WindowTint.chosen
 
     public static var isOpen: Bool { window?.isVisible == true }
     /// Counts opens: pages are built once, so ones showing live state (a login item, what's installed) re-read it

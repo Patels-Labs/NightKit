@@ -42,13 +42,12 @@ public struct WindowGlass: NSViewRepresentable {
         required init?(coder: NSCoder) { fatalError() }
         deinit { if let watch { NotificationCenter.default.removeObserver(watch) } }
 
+        private var shown = WindowTint.chosen
+
         private func retint() {
-            let want = WindowTint.color
-            guard tintColor != want else { return }
-            NSAnimationContext.runAnimationGroup { c in
-                c.duration = 0.25  // motion.quick
-                animator().tintColor = want
-            }
+            guard WindowTint.chosen != shown else { return }  // every defaults write lands here; only a change acts
+            shown = WindowTint.chosen
+            tintColor = WindowTint.color
         }
 
         override func viewDidMoveToWindow() {

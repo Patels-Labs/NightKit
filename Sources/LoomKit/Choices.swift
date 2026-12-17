@@ -146,11 +146,15 @@ public struct ChoiceTrack: View {
             ForEach(options) { o in
                 let on = o.id == chosen
                 Button { withAnimation(Motion.glide.animation) { pick(o.id) } } label: {
-                    Text(o.name)
-                        .font(.system(size: 12, weight: on ? .semibold : .regular))
-                        .foregroundStyle(on ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                        .lineLimit(1)
-                        .fixedSize()
+                    // Room for the semibold name always, so choosing never changes the track's width.
+                    Text(o.name).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize().hidden()
+                        .overlay {
+                            Text(o.name)
+                                .font(.system(size: 12, weight: on ? .semibold : .regular))
+                                .foregroundStyle(on ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
                         .padding(.horizontal, Space.s12)
                         .frame(maxWidth: .infinity)
                         .frame(height: Height.h24)
@@ -197,15 +201,26 @@ public struct LoomSwitch: View {
             .opacity(enabled ? 1 : 0.4)
             .contentShape(Capsule())
             .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { _ in if !held { withAnimation(Motion.snap.animation) { held = true } } }
-                .onEnded { _ in
-                    withAnimation(Motion.glide.animation) { held = false; isOn.toggle() }
+                .onChanged { v in
+                    guard enabled else { return }
+                    let inside = CGRect(x: -4, y: -4, width: 40, height: 26).contains(v.location)
+                    if held != inside { withAnimation(Motion.snap.animation) { held = inside } }
+                }
+                .onEnded { v in
+                    // Released off the switch (or disabled): no change, as with a native one.
+                    let toggles = enabled && CGRect(x: -4, y: -4, width: 40, height: 26).contains(v.location)
+                    withAnimation(Motion.glide.animation) {
+                        held = false
+                        if toggles { isOn.toggle() }
+                    }
                 })
+            .focusable(enabled)
+            .onKeyPress(.space) { guard enabled else { return .ignored }; isOn.toggle(); return .handled }
             .animation(Motion.glide.animation, value: isOn)
             .accessibilityElement()
             .accessibilityLabel(label)
             .accessibilityValue(isOn ? "on" : "off")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { isOn.toggle() }
+            .accessibilityAddTraits(.isToggle)
+            .accessibilityAction { if enabled { isOn.toggle() } }
     }
 }
