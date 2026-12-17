@@ -152,7 +152,7 @@ public struct ChoiceTrack: View {
     let label: String
     let fill: Bool
     let pick: (String) -> Void
-    @Namespace private var ns
+    @State private var frames: [String: CGRect] = [:]
     @State private var lifted = false
     @State private var settling: Task<Void, Never>?
     @Environment(\.isEnabled) private var enabled
@@ -166,27 +166,32 @@ public struct ChoiceTrack: View {
     public var body: some View {
         let has = options.contains { $0.id == chosen }
         segments
-            .background {
+            .background(alignment: .topLeading) {
+                if let f = frames[chosen], has {
                 ZStack {
                     // At rest: the grey thumb, under the words.
                     Capsule()
                         .fill(scheme == .dark ? Color.white.opacity(0.2) : Color.white)
                         .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.12), radius: 1.5, y: 0.5)
-                        .opacity(has && !lifted ? 1 : 0)
+                        .opacity(lifted ? 0 : 1)
                     // Moving: a clear Liquid Glass lens, a little larger, as the iOS thumb lifts while it travels. Under
                     // the words, so they read through it.
-                    if lifted {
-                        Color.clear
-                            .glassEffect(.clear, in: Capsule())
-                            .scaleEffect(x: 1.06, y: 1.18)
-                            .transition(.opacity)
-                    }
+                    Color.clear
+                        .glassEffect(.clear, in: Capsule())
+                        .overlay { Capsule().strokeBorder(.white.opacity(scheme == .dark ? 0.28 : 0.7), lineWidth: 0.5) }  // its rim catching the light
+                        .scaleEffect(x: lifted ? 1.12 : 1, y: lifted ? 1.4 : 1)
+                        .opacity(lifted ? 1 : 0)
                 }
-                .matchedGeometryEffect(id: chosen, in: ns, properties: .frame, isSource: false)
+                // Placed on the chosen segment's measured frame, so the move is a plain offset and width change and glides.
+                .frame(width: f.width, height: f.height)
+                .padding(.leading, f.minX)  // layout, not .offset: the glass layer follows layout as it animates
+                .padding(.top, f.minY)
+                .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.18), value: chosen)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+                .transition(.identity)  // first shown: there, not faded in
+                }
             }
-            .animation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.15), value: chosen)
             .padding(2)
             .background(Color.primary.opacity(scheme == .dark ? 0.1 : 0.06), in: Capsule())
             .opacity(enabled ? 1 : 0.4)
@@ -214,11 +219,14 @@ public struct ChoiceTrack: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .matchedGeometryEffect(id: o.id, in: ns, properties: .frame, isSource: true)
+                .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .named(Self.space)) }) { frames[o.id] = $0 }
             }
         }
         .fixedSize(horizontal: !fill, vertical: true)
+        .coordinateSpace(.named(Self.space))
     }
+
+    private static let space = "ChoiceTrack"
 
     /// The thumb lifts into the lens while it travels, then settles: whenever the choice changes, from here or elsewhere.
     private func lift() {
@@ -226,7 +234,7 @@ public struct ChoiceTrack: View {
         withAnimation(.spring(duration: 0.16)) { lifted = true }
         settling?.cancel()
         settling = Task {
-            try? await Task.sleep(for: .milliseconds(380))
+            try? await Task.sleep(for: .milliseconds(500))
             if !Task.isCancelled { withAnimation(.spring(duration: 0.25)) { lifted = false } }
         }
     }
