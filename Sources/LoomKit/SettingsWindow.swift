@@ -142,11 +142,7 @@ public struct SettingsLayout<Page: SettingsPage, Detail: View>: View {
                 .foregroundStyle(.white)
                 .frame(width: 22, height: 22)
                 .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(p.tile.gradient))
-            // Bold follows the highlight as it travels (a row it passes brightens for a moment), not the selection,
-            // which changes at once: otherwise both rows swap weight before the highlight has moved.
-            RowLabel(title: p.title, index: Double(Array(Page.allCases).firstIndex(of: p) ?? 0),
-                     highlight: Double(Array(Page.allCases).firstIndex(of: selection) ?? 0))
-                .animation(Self.glide, value: selection)
+            Text(p.title).font(.system(size: 13))  // one weight: the highlight alone says which page
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 7)
@@ -240,27 +236,4 @@ public struct SettingsRow<Control: View>: View {
         .frame(minHeight: detail.isEmpty ? 34 : 42)
         .accessibilityElement(children: .combine)
     }
-}
-
-/// A sidebar row's name, semibold as the highlight covers it: interpolated every frame of the highlight's move.
-private struct RowLabel: View, @MainActor Animatable {
-    let title: String
-    let index: Double
-    var highlight: Double
-    var animatableData: Double {
-        get { highlight }
-        set { highlight = newValue }
-    }
-
-    var body: some View {
-        // How much of this row the highlight covers, eased twice so it's one weight or the other except for a moment
-        // (the two weights cross-fading mid-way read as a double image if it lingers).
-        let c = Self.ease(Self.ease(max(0, 1 - abs(highlight - index))))
-        ZStack(alignment: .leading) {
-            Text(title).font(.system(size: 13, weight: .regular)).opacity(1 - c)
-            Text(title).font(.system(size: 13, weight: .semibold)).opacity(c)
-        }
-    }
-
-    private static func ease(_ x: Double) -> Double { x * x * (3 - 2 * x) }
 }
