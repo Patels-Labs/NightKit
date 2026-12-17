@@ -157,8 +157,8 @@ public struct WrittenText: View {
     }
 
     /// Each letter starts 20 ms after the last and settles on its own spring.
-    static let stagger = 0.02
-    static let spring = Spring(duration: 0.6, bounce: 0.26)
+    nonisolated static let stagger = 0.02
+    nonisolated static let spring = Spring(duration: 0.6, bounce: 0.26)
 
     public var body: some View {
         if Motion.reduced {

@@ -9,6 +9,8 @@ let package = Package(
         .target(name: "LoomKit"),
         // Renders Gallery to Docs/gallery-{light,dark}.png: `swift run GalleryRender`
         .executableTarget(name: "GalleryRender", dependencies: ["LoomKit"]),
+        // Every component, live, in a window: `swift run LoomKitDemo`
+        .executableTarget(name: "LoomKitDemo", dependencies: ["LoomKit"]),
         .testTarget(name: "LoomKitTests", dependencies: ["LoomKit"]),
     ],
     swiftLanguageModes: [.v6]

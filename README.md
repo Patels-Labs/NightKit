@@ -1,47 +1,214 @@
 # LoomKit
 
-Glass & Motion components for Patels-Labs macOS apps: tokens and SwiftUI primitives that implement the
-Glass & Motion design system. macOS 26+, Swift 6 language mode.
+**Glass & Motion for macOS 26.** Tokens and SwiftUI components for Mac apps that feel native and crafted down to the motion: Liquid Glass surfaces, iOS 26's segmented control and switch (press, drag the glass lens, let go), menu pickers, Settings windows, tabs and more. It's the design system [Loom](https://github.com/Patels-Labs/loom) is built from.
 
-**The `design-system.md` spec wins over this code.** If they disagree, the code is the bug.
+<p align="center">
+  <img src="Docs/gallery-light.png" width="420" alt="LoomKit's components in light mode">
+  <img src="Docs/gallery-dark.png" width="420" alt="LoomKit's components in dark mode">
+</p>
 
-## Add it
+- **Nothing to set up.** Import it and use the views as you would SwiftUI's. There are no resources to copy, no app delegate hooks and no configuration.
+- **Follows the system.** Colours resolve for light and dark when drawn, every animation honours Reduce Motion, and VoiceOver sees native controls.
+- **Native where macOS has the control.** Buttons are the system's Liquid Glass ones. The switch and the segmented control copy iOS 26's, because macOS has no equivalent.
 
-SwiftPM:
+## Install
+
+**Xcode:** File › Add Package Dependencies…, enter `https://github.com/Patels-Labs/LoomKit`, then add the **LoomKit** library to your app target.
+
+**Package.swift:**
 
 ```swift
-.package(url: "https://github.com/Patels-Labs/LoomKit.git", branch: "main")
+dependencies: [
+    .package(url: "https://github.com/Patels-Labs/LoomKit", from: "0.1.0"),
+],
+targets: [
+    .target(name: "MyApp", dependencies: [.product(name: "LoomKit", package: "LoomKit")]),
+]
 ```
 
-or as a git submodule with a local path:
+Requires **macOS 26** and **Swift 6**.
 
-```sh
-git submodule add https://github.com/Patels-Labs/LoomKit.git Packages/LoomKit
-```
+## Quick start: a Settings window
+
 ```swift
-.package(path: "Packages/LoomKit")
+import LoomKit
+import SwiftUI
+
+enum Page: String, SettingsPage {
+    case general = "General", about = "About"
+    var title: String { rawValue }
+    var symbol: String { self == .general ? "gearshape" : "info.circle" }
+    var tile: Color { self == .general ? .gray : .indigo }
+}
+
+struct MySettings: View {
+    @State private var page = Page.general
+    @AppStorage("theme") private var theme = "auto"
+    @AppStorage("sounds") private var sounds = true
+    @AppStorage("keep") private var keep = "30"
+
+    var body: some View {
+        SettingsLayout(selection: $page) { page in
+            switch page {
+            case .general:
+                SettingsGroup(title: "Appearance") {
+                    SettingsRow(label: "Theme") {
+                        ChoiceTrack("Theme", options: [.init(id: "light", name: "Light"), .init(id: "dark", name: "Dark"), .init(id: "auto", name: "Auto")],
+                                    chosen: theme) { theme = $0 }
+                    }
+                    SettingsRow(label: "Accent colour") { AccentPicker() }
+                }
+                SettingsGroup(title: "Behaviour", foot: "Kept on this Mac only.") {
+                    SettingsRow(label: "Sounds", detail: "A chime when a task finishes") { LoomSwitch("Sounds", isOn: $sounds) }
+                    SettingsRow(label: "Keep history") {
+                        MenuPicker("Keep history", options: [.init(id: "7", name: "7 days"), .init(id: "30", name: "30 days"), .init(id: "0", name: "Forever")],
+                                   chosen: keep) { keep = $0 }
+                    }
+                }
+            case .about:
+                SettingsGroup(title: "About") {
+                    SettingsRow(label: "Version") { Text("1.0").foregroundStyle(.secondary) }
+                }
+            }
+        }
+    }
+}
+
+// From a menu item, a button or ⌘, (it's main-actor, as UI is):
+SettingsWindow.show(title: "Settings") { MySettings() }
 ```
 
-Then depend on the `LoomKit` product.
+That's the whole thing: a glass window with a sidebar of pages, the highlight gliding between them, and native-feeling controls. The same code is compiled in [`Sources/LoomKitDemo/QuickStart.swift`](Sources/LoomKitDemo/QuickStart.swift), so it can't drift.
+
+## See every component
+
+```bash
+swift run LoomKitDemo
+```
+
+This opens a window with every component live, in light and dark side by side. Drag the segmented control's thumb, flip a switch, open a menu. `Gallery()` is the same view, if you want it in your own app's debug menu.
 
 ## Components
 
-- Tokens: `Space`, `Height`, `Radius`, `Scale`, `LoomFont` (+ `.loomText(_:)`), `Motion` (spring specs, `.animation`
-  honouring Reduce Motion, `.caSpring()` for Core Animation), `Ink` (ink / light / paper, resolved at draw time).
-- `GlassSurface` / `.glassSurface(radius:)`: `.glassEffect(.regular, ...)` with an Increase Contrast border.
-- `.cardSurface()`: `surface.card`.
-- `Keycap`.
-- `QuietCapsuleButtonStyle` (28 pt, `.small` 24 pt) and `ProminentButtonStyle` (at most one per group).
-- `.hoverFill()`: 6% hover fill, press scales to 0.97 (macOS 26; interactive glass covers 27).
-- `.glint(trigger:)`: one 600 ms sweep per trigger change; Reduce Motion gives a 200 ms brighten.
-- `Surface.content`: the solid surface work sits on (light #EDEDF1, dark #161619).
-- `Surface.tile` / `.tileSurface()`: a card of content on `surface.content` (light white, dark #222226, radius 12).
-- `GlyphButtonStyle`: a bare glyph in a quiet capsule (hover fill, press scale).
-- `CapsuleTabs`: a glass tab strip; the selected tab rides an ink capsule that glides (`motion.glide`), close on hover.
-- `WindowGlass`: a window as one sheet of glass (non-opaque, tinted 40% toward the window background).
-- `Lens`: raised selection tile, for `matchedGeometryEffect` with `Motion.glide`.
-- `Gallery`: every token and primitive, light and dark. `swift run GalleryRender` writes `Docs/gallery-{light,dark}.png`.
+### Choosing
+
+```swift
+// iOS 26's segmented control: press the thumb, drag the glass lens, let go. `fill: true` shares a popover's width.
+ChoiceTrack("Theme", options: [.init(id: "light", name: "Light"), .init(id: "dark", name: "Dark")], chosen: theme) { theme = $0 }
+
+// iOS 26's switch: the knob becomes a draggable lens.
+LoomSwitch("Sounds", isOn: $sounds)
+
+// A chip that opens a popover of choices: groups, disabled options, details, and an action under them.
+MenuPicker("Agent", options: [
+    .init(id: "claude", name: "Claude Code", detail: "Chat or terminal"),
+    .init(id: "shell", name: "Terminal", group: 1),
+], chosen: agent, action: (label: "Add an Agent…", run: { /* … */ })) { agent = $0 }
+
+// The accent family, picked from the Mac's own hues. Every LoomKit control follows it.
+AccentPicker()
+```
+
+For a popover of your own, build it from `MenuChip`, `ChoicePopover`, `ChoiceCard` and `ChoiceRow`, the parts `MenuPicker` uses.
+
+### Buttons and fields
+
+```swift
+Button("Cancel") { }.quietButton()                 // Liquid Glass
+Button("Start") { }.prominentButton()              // glass in the accent: one per group
+IconButton("plus", help: "Attach") { }             // a glyph with a hover fill; `filled: true` for a back button
+CopyButton(text: { code }, copied: $copied)        // turns into a check and glints when it copies
+Button { send() } label: { Image(systemName: "arrow.up") }.buttonStyle(CircleButtonStyle())
+TextField("Search", text: $query).quietField()     // a quiet capsule, or `multiline: true` for a box
+```
+
+There's also `HoverButtonStyle` (rows and links), `RowButtonStyle` (a row that can be selected) and `GlyphButtonStyle`.
+
+### Structure
+
+```swift
+SettingsWindow.show(title: "Settings") { … }       // one glass Settings window, reused
+SettingsLayout(selection: $page) { page in … }     // sidebar + pages (`SettingsPage`)
+SettingsGroup(title: "Startup", foot: "…") { … }   // a card of rows with a heading and a footnote
+SettingsRow(label: "Open at login", detail: "…") { LoomSwitch("Open at login", isOn: $login) }
+NavRow(label: "Acknowledgements") { showAcknowledgements() }
+
+TileGroup("Recent") { ForEach(recent) { … } }      // a headline over rows on a tile
+FoldHeader("Thought for 4s", open: open) { open.toggle() }
+
+@State var tab: Int? = 0
+let tabs = [CapsuleTab(id: 0, symbol: "sparkle", title: "Fix tests"),
+            CapsuleTab(id: 1, symbol: "terminal", title: "Shell", note: "needs you")]
+CapsuleTabs(tabs, selection: $tab, onClose: { close($0) })   // a glass tab strip; the selection glides
+```
+
+### Pieces
+
+```swift
+Keycap("⌘"); KeycapRow(["⇧", "⌘", "K"])
+ShortcutRecorder(caps: caps, record: { event in … }, clear: { … })
+Meter(0.62)                                         // a thin usage bar
+ProgressRing(0.8)                                   // a small ring, in the accent past `alertAt`
+TagChip("notes.md", symbol: "doc") { remove() }
+InlineError("Couldn't reach the server.") { retry() }
+CodeBlock(code: source, language: "swift")         // pass `text:` to show your own highlighting
+WrittenText("Welcome", shown: shown)                // letters write themselves in
+```
+
+### Surfaces and motion
+
+```swift
+content.glassSurface(radius: Radius.lg)            // Liquid Glass, with an Increase Contrast border
+content.cardSurface()                               // a card on glass
+content.tileSurface()                               // a tile on a solid page (`Surface.content`)
+
+Button("Save") { saved += 1 }.glint(trigger: saved) // one light sweep when something commits
+row.hoverFill()                                     // 6% fill on hover, 0.97 when pressed
+part.arrive(2)                                      // a screen's parts arrive in reading order
+
+withAnimation(Motion.glide.animation) { … }         // the motion table; Reduce Motion aware
+layer.add(Motion.hop.caSpring(keyPath: "position"), forKey: nil)
+```
+
+`WindowGlass` makes a whole window one sheet of glass, as Settings does. Its tint is `WindowTint`: Glass, Frosted or Solid.
+
+### Tokens
+
+| Token | What it is |
+| --- | --- |
+| `Space` | 4, 8, 12, 16, 20, 24: `Space.s12` |
+| `Height` | Control heights 24, 28, 36, 44: `Height.h28` |
+| `Radius` | xs 6, sm 8, md 12, lg 18 (for a capsule, use SwiftUI's `Capsule()`) |
+| `LoomFont` | `.title`, `.headline`, `.body`, `.footnote`, `.mono`: `Text("…").loomText(.body)` |
+| `Motion` | snap, follow, quick, hop, glide, smooth, bouncy, push: springs as `.animation` and `.caSpring()` |
+| `Ink` | The accent, resolved when drawn: `.ink`, `.light` (glyphs on dark glass), `.paper` (a faint tint) |
+| `Surface` | `.content` (the page under work) and `.tile` (a card on it) |
+| `Syntax` | Code colours for keyword, type, function, string, comment |
+| `Diff` | Added and removed, as text and as a fill |
+
+## What it stores
+
+LoomKit uses two keys in `UserDefaults.standard`, so every LoomKit control in your app agrees on them:
+
+- `accentColor`: written by `AccentPicker`. Until one is picked, the accent follows the Mac's own (it reads the system's `AppleAccentColor`).
+- `windowTint`: read by `WindowGlass`, for how much the desktop shows through (`WindowTint`'s raw values). LoomKit has no picker for it; set it from your own Settings, for example with a `ChoiceTrack` bound to `@AppStorage(WindowTint.key)`.
+
+LoomKit writes nothing else, and makes no network calls.
+
+## Documentation
+
+Every public type has doc comments, so Xcode's Quick Help shows them. Product › Build Documentation opens the full reference, with a Getting Started article.
 
 ## Develop
 
-`swift build && swift test`
+```bash
+swift build && swift test
+swift run LoomKitDemo            # every component, live
+swift run GalleryRender          # rewrites Docs/gallery-{light,dark}.png
+```
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

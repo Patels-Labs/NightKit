@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Close, minimise and zoom, set in from the window's corner as macOS 26/27 sidebar windows place them,
 /// rather than hugging the edge where a hidden title bar leaves them.
+@MainActor
 public enum TrafficLights {
     /// The first button's left edge, and the buttons' centre line, from the window's top-left.
     public static let inset = CGPoint(x: 18, y: 22)
