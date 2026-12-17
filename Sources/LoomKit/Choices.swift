@@ -345,6 +345,8 @@ public struct LoomSwitch: View {
     /// Where the knob was sent, while the owner catches up (a request to the daemon): it stays there meanwhile.
     @State private var heading: Bool?
     @State private var expiring: Task<Void, Never>?
+    /// A press lifts the lens only once it's held past a click (or drags); a click is one motion on release.
+    @State private var holding: Task<Void, Never>?
     @GestureState private var held = false
     @Environment(\.isEnabled) private var enabled
     @Environment(\.colorScheme) private var scheme
@@ -379,13 +381,13 @@ public struct LoomSwitch: View {
         }
         .frame(width: Self.width, height: Self.height)
         .animation(reduceMotion ? nil : dragX == nil ? .spring(duration: 0.4, bounce: 0.2) : .interactiveSpring(response: 0.14, dampingFraction: 0.86), value: cx)
-        .animation(reduceMotion ? nil : .spring(duration: 0.22), value: lifted)
+        .animation(reduceMotion ? nil : .spring(duration: lifted ? 0.18 : 0.3), value: lifted)  // rises quick, lands soft
         .contentShape(Capsule())
         .gesture(drag, including: enabled ? .all : .none)
         .opacity(enabled ? 1 : 0.5)
-        .onChange(of: held) { if !held, pressing { pressing = false; moved = false; dragX = nil; settle() } }
+        .onChange(of: held) { if !held, pressing { pressing = false; moved = false; dragX = nil; holding?.cancel(); settle(after: 90) } }
         .onChange(of: isOn) { if isOn == heading { heading = nil; expiring?.cancel() } }
-        .onDisappear { settling?.cancel(); expiring?.cancel(); lifted = false; dragX = nil; pressing = false; moved = false; heading = nil }
+        .onDisappear { settling?.cancel(); expiring?.cancel(); holding?.cancel(); lifted = false; dragX = nil; pressing = false; moved = false; heading = nil }
         .focusable(enabled, interactions: .activate)  // keyboard focus only: a click goes to the drag
         .focusEffectDisabled()
         .onKeyPress(.space) { send(!shown); return .handled }
@@ -401,21 +403,30 @@ public struct LoomSwitch: View {
                     moved = false
                     grab = v.startLocation.x - (shown ? onX : offX)
                     settling?.cancel()
-                    if !reduceMotion { lifted = true }
+                    holding?.cancel()
+                    holding = Task {
+                        try? await Task.sleep(for: .milliseconds(180))  // longer than a slow click
+                        if !Task.isCancelled, pressing, !reduceMotion { lifted = true }
+                    }
                 }
-                if abs(v.translation.width) > 3 { moved = true }
+                if abs(v.translation.width) > 3, !moved { moved = true; if !reduceMotion { lifted = true } }
                 if moved { dragX = min(onX + 3, max(offX - 3, v.location.x - grab)) }
             }
             .onEnded { _ in
                 defer { pressing = false }
+                holding?.cancel()
                 if moved, let x = dragX {
                     let on = x > (offX + onX) / 2
                     dragX = nil
                     if on != shown { send(on) }
+                    settle(after: 90)  // let go: deflates as it lands
                 } else {
+                    // A click: rise, slide and land as one motion — the lens swells as the knob sets off and starts
+                    // shrinking halfway across, so it's the knob again as it arrives.
                     send(!shown)
+                    if !reduceMotion { lifted = true }
+                    settle(after: 150)
                 }
-                settle()
             }
     }
 
@@ -432,10 +443,10 @@ public struct LoomSwitch: View {
         }
     }
 
-    private func settle() {
+    private func settle(after ms: Int) {
         settling?.cancel()
         settling = Task {
-            try? await Task.sleep(for: .milliseconds(moved ? 90 : 200))  // a drag deflates as it lands; a tap shows its slide first
+            try? await Task.sleep(for: .milliseconds(ms))  // a drag deflates as it lands; a tap shows its slide first
             if !Task.isCancelled { lifted = false }
         }
     }
