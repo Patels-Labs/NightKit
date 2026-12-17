@@ -47,7 +47,7 @@ public struct MenuChip<Label: View>: View {
     }
 }
 
-/// A choice in a card: a name and what it means, a check in ink on the chosen one. 42 pt (more when the detail
+/// A choice in a card: a name and what it means, the chosen one on the lens. 42 pt (more when the detail
 /// wraps), 8 pt sides inside the card's 4, a 6% fill on hover.
 public struct ChoiceRow: View {
     let symbol: String?
@@ -136,7 +136,7 @@ public struct ChoicePopover<Content: View>: View {
     }
 }
 
-/// A few choices side by side, the chosen one in an ink capsule that glides to it (`motion.glide`), as the tabs'
+/// A few choices side by side, the chosen one under a lens that glides to it (`motion.glide`), as the tabs'
 /// selection does. Each segment keeps 12 pt either side of its words and shares what's left. Native segmented
 /// controls keep their own look; this is for Loom's own surfaces.
 public struct ChoiceTrack: View {
@@ -151,6 +151,7 @@ public struct ChoiceTrack: View {
     let label: String
     let pick: (String) -> Void
     @Namespace private var ns
+    @Environment(\.isEnabled) private var enabled
 
     public init(_ label: String, options: [Option], chosen: String, pick: @escaping (String) -> Void) {
         (self.label, self.options, self.chosen, self.pick) = (label, options, chosen, pick)
@@ -166,7 +167,7 @@ public struct ChoiceTrack: View {
                         .overlay {
                             Text(o.name)
                                 .font(.system(size: 12, weight: on ? .semibold : .regular))
-                                .foregroundStyle(on ? AnyShapeStyle(Ink.ink.color) : AnyShapeStyle(.primary))
+                                .foregroundStyle(.primary)  // the lens and weight say chosen; an accent on white would wash out
                                 .lineLimit(1)
                                 .fixedSize()
                         }
@@ -182,6 +183,7 @@ public struct ChoiceTrack: View {
         }
         .padding(2)
         .background(Color.primary.opacity(0.07), in: Capsule())
+        .opacity(enabled ? 1 : 0.4)
         .animation(Motion.glide.animation, value: chosen)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
