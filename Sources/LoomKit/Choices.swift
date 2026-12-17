@@ -198,7 +198,7 @@ public struct ChoiceTrack: View {
             .onKeyPress(.leftArrow) { step(-1) }
             .onKeyPress(.rightArrow) { step(1) }
             .accessibilityRepresentation {
-                Picker(label, selection: Binding(get: { chosen }, set: pick)) {
+                Picker(label, selection: Binding(get: { chosen }, set: { send($0) })) {
                     ForEach(options) { Text($0.name).tag($0.id) }
                 }
                 .pickerStyle(.segmented)
@@ -290,7 +290,7 @@ public struct ChoiceTrack: View {
         options.min { abs((frames[$0.id]?.midX ?? .infinity) - x) < abs((frames[$1.id]?.midX ?? .infinity) - x) }?.id ?? shown
     }
 
-    private static let space = "ChoiceTrack"
+    nonisolated private static let space = "ChoiceTrack"
 
     private func step(_ by: Int) -> KeyPress.Result {
         guard let i = options.firstIndex(where: { $0.id == shown }), options.indices.contains(i + by) else { return .ignored }

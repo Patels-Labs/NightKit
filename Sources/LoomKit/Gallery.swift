@@ -18,6 +18,9 @@ public struct GalleryPage: View {
     @State private var selected = 1
     @State private var glintCount = 0
     @State private var tab: Int? = 0
+    @State private var theme = "dark"
+    @State private var on = true
+    @State private var copied = false
 
     public init(scheme: ColorScheme) { self.scheme = scheme }
 
@@ -107,6 +110,37 @@ public struct GalleryPage: View {
                     }
                     .padding(Space.s4).glassSurface(radius: Radius.lg)
                 }.frame(height: 72)
+            }
+            group("Choice track (drag the thumb)") {
+                ChoiceTrack("Theme", options: [.init(id: "light", name: "Light"), .init(id: "dark", name: "Dark"), .init(id: "auto", name: "Auto")],
+                            chosen: theme) { theme = $0 }
+            }
+            group("Switch, icon buttons, copy") {
+                HStack(spacing: Space.s12) {
+                    LoomSwitch("Example", isOn: $on)
+                    IconButton("plus", help: "Add") {}
+                    IconButton("chevron.left", help: "Back", filled: true) {}
+                    CopyButton(text: { "copied" }, copied: $copied)
+                    ProgressRing(0.62)
+                }
+            }
+            group("Menu picker, tag") {
+                HStack(spacing: Space.s12) {
+                    MenuPicker("Archive after", options: [.init(id: "7", name: "7 days"), .init(id: "30", name: "30 days")], chosen: "7") { _ in }
+                    TagChip("notes.md", symbol: "doc") {}
+                }
+            }
+            group("Tile group, inline error") {
+                VStack(alignment: .leading, spacing: Space.s12) {
+                    TileGroup("Recent") {
+                        Text("Loom").loomText(.body).padding(.horizontal, Space.s12).frame(maxWidth: .infinity, alignment: .leading).frame(height: 34)
+                        Text("Glint").loomText(.body).padding(.horizontal, Space.s12).frame(maxWidth: .infinity, alignment: .leading).frame(height: 34)
+                    }
+                    InlineError("Couldn't reach the server.") {}
+                }
+            }
+            group("Code block") {
+                CodeBlock(code: "let x = 42", language: "swift")
             }
             group("Capsule tabs + glyph buttons") {
                 HStack(spacing: Space.s8) {

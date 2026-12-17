@@ -7,11 +7,11 @@ import SwiftUI
 ///
 /// Mark each item with `selectionRingItem(id)`, then put `selectionRing(selected, cornerRadius:)` on their container.
 public extension View {
-    func selectionRingItem<ID: Hashable>(_ id: ID) -> some View {
+    func selectionRingItem<ID: Hashable & Sendable>(_ id: ID) -> some View {
         anchorPreference(key: RingAnchors.self, value: .bounds) { [AnyHashable(id): $0] }
     }
 
-    func selectionRing<ID: Hashable>(_ selected: ID?, cornerRadius: CGFloat, lineWidth: CGFloat = 1.5) -> some View {
+    func selectionRing<ID: Hashable & Sendable>(_ selected: ID?, cornerRadius: CGFloat, lineWidth: CGFloat = 1.5) -> some View {
         overlayPreferenceValue(RingAnchors.self) { anchors in
             GeometryReader { geo in
                 let id = selected.map(AnyHashable.init)
