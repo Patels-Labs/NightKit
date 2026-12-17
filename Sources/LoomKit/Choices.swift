@@ -51,31 +51,21 @@ public struct MenuChip<Label: View>: View {
 /// wraps), 8 pt sides inside the card's 4, a 6% fill on hover.
 public struct ChoiceRow: View {
     let symbol: String?
-    let tile: Color?
     let title: String
     let detail: String
     let chosen: Bool
     let pick: () -> Void
 
-    /// `tile`: the symbol in white on a rounded tile of that colour (as Settings' sidebar draws its pages), rather than
-    /// a bare glyph.
-    public init(symbol: String? = nil, tile: Color? = nil, title: String, detail: String = "", chosen: Bool, pick: @escaping () -> Void) {
-        (self.symbol, self.tile, self.title, self.detail, self.chosen, self.pick) = (symbol, tile, title, detail, chosen, pick)
+    public init(symbol: String? = nil, title: String, detail: String = "", chosen: Bool, pick: @escaping () -> Void) {
+        (self.symbol, self.title, self.detail, self.chosen, self.pick) = (symbol, title, detail, chosen, pick)
     }
 
     public var body: some View {
         Button(action: pick) {
             HStack(spacing: 10) {
-                if let symbol, let tile {
-                    Image(systemName: symbol)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 24, height: 24)
-                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(tile.gradient))
-                        .accessibilityHidden(true)
-                } else if let symbol {
-                    Image(systemName: symbol).font(.system(size: 13))
-                        .foregroundStyle(chosen ? AnyShapeStyle(Ink.ink.color) : AnyShapeStyle(.secondary)).frame(width: 16)
+                if let symbol {
+                    Image(systemName: symbol).font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(chosen ? AnyShapeStyle(Ink.ink.color) : AnyShapeStyle(.secondary)).frame(width: 18)
                         .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 1) {
