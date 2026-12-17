@@ -17,7 +17,8 @@ public struct IconButton: View {
     public var body: some View {
         let side = small ? Height.h24 : Height.h28
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: small ? 12 : 13, weight: .medium)).foregroundStyle(.secondary)
+            Image(systemName: symbol).font(.system(size: small ? 12 : 13, weight: .medium))
+                .foregroundStyle(filled ? AnyShapeStyle(Color.primary.opacity(0.7)) : AnyShapeStyle(.secondary))  // on its circle, a touch brighter
                 .frame(width: side, height: side)
                 .background(Color.primary.opacity(filled ? 0.08 : 0), in: Circle())
                 .contentShape(Circle())
