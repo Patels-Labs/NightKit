@@ -136,8 +136,7 @@ public struct ChoicePopover<Content: View>: View {
     }
 }
 
-/// A few choices side by side, the chosen one under a lens that glides to it (`motion.glide`), as the tabs'
-/// selection does. Each segment keeps 12 pt either side of its words and shares what's left. Native segmented
+/// A few choices side by side, the chosen one on a Liquid Glass lens that morphs to the next (`motion.glide`). Each segment keeps 12 pt either side of its words and shares what's left. Native segmented
 /// controls keep their own look; this is for Loom's own surfaces.
 public struct ChoiceTrack: View {
     public struct Option: Identifiable, Equatable {
@@ -158,31 +157,38 @@ public struct ChoiceTrack: View {
     }
 
     public var body: some View {
-        HStack(spacing: 0) {
-            ForEach(options) { o in
-                let on = o.id == chosen
-                Button { withAnimation(Motion.glide.animation) { pick(o.id) } } label: {
-                    // Room for the semibold name always, so choosing never changes the track's width.
-                    Text(o.name).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize().hidden()
-                        .overlay {
-                            Text(o.name)
-                                .font(.system(size: 12, weight: on ? .semibold : .regular))
-                                .foregroundStyle(.primary)  // the lens and weight say chosen; an accent on white would wash out
-                                .lineLimit(1)
-                                .fixedSize()
-                        }
-                        .padding(.horizontal, Space.s12)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: Height.h24)
-                        .background { if on { TrackLens(radius: Height.h24 / 2).matchedGeometryEffect(id: "lens", in: ns) } }
-                        .contentShape(Capsule())
+        ZStack {
+            // The chosen option sits on a Liquid Glass lens that glides to the next one; the words are above it.
+            Color.clear
+                .glassEffect(.regular, in: Capsule())
+                .matchedGeometryEffect(id: chosen, in: ns, properties: .frame, isSource: false)
+                .opacity(options.contains { $0.id == chosen } ? 1 : 0)  // nothing chosen: no lens (not one across the track)
+            HStack(spacing: 0) {
+                ForEach(options) { o in
+                    let on = o.id == chosen
+                    Button { withAnimation(Motion.glide.animation) { pick(o.id) } } label: {
+                        // Room for the semibold name always, so choosing never changes the track's width.
+                        Text(o.name).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize().hidden()
+                            .overlay {
+                                Text(o.name)
+                                    .font(.system(size: 12, weight: on ? .semibold : .regular))
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(1)
+                                    .fixedSize()
+                            }
+                            .padding(.horizontal, Space.s12)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: Height.h24)
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .matchedGeometryEffect(id: o.id, in: ns, properties: .frame, isSource: true)
+                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
         .padding(2)
-        .background(Color.primary.opacity(0.07), in: Capsule())
+        .background(Color.primary.opacity(0.06), in: Capsule())
         .opacity(enabled ? 1 : 0.4)
         .animation(Motion.glide.animation, value: chosen)
         .accessibilityElement(children: .contain)

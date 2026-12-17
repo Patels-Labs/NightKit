@@ -75,9 +75,9 @@ public struct GalleryPage: View {
             }
             group("Buttons") {
                 HStack(spacing: Space.s8) {
-                    Button("Quiet 28") {}.buttonStyle(QuietCapsuleButtonStyle())
-                    Button("Quiet 24") {}.buttonStyle(QuietCapsuleButtonStyle.small)
-                    Button("Done") { glintCount += 1 }.buttonStyle(ProminentButtonStyle()).glint(trigger: glintCount)
+                    Button("Quiet 28") {}.quietButton()
+                    Button("Quiet 24") {}.quietButton(small: true)
+                    Button("Done") { glintCount += 1 }.prominentButton().glint(trigger: glintCount)
                 }
             }
             group("Hover fill (shown on)") {
