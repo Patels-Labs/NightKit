@@ -1,8 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// A glyph button: 13 pt symbol, secondary, a 6% fill on hover and 0.97 pressed. `filled` gives it a quiet circle at
-/// rest (a back button). 24 pt (`small`) or 28 pt.
+/// A glyph button: the native borderless one; `filled` is the native glass circle (a back button).
 public struct IconButton: View {
     let symbol: String
     let help: String
@@ -15,61 +14,22 @@ public struct IconButton: View {
     }
 
     public var body: some View {
-        let side = small ? Height.h24 : Height.h28
-        Button(action: action) {
-            Image(systemName: symbol).font(.system(size: small ? 12 : 13, weight: .medium)).foregroundStyle(.secondary)
-                .frame(width: side, height: side)
-                .background(Color.primary.opacity(filled ? 0.08 : 0), in: Circle())
-                .contentShape(Circle())
-        }
-        .buttonStyle(Press())
-        .help(help)
-        .accessibilityLabel(help)
-    }
-
-    private struct Press: ButtonStyle {
-        @Environment(\.isEnabled) private var enabled
-        func makeBody(configuration: Configuration) -> some View {
-            configuration.label.hoverFill(in: Circle(), pressed: configuration.isPressed).opacity(enabled ? 1 : 0.4)
-        }
-    }
-}
-
-/// The one primary action as a circle of ink with a white glyph (send, new): 28 pt, or `size`. 40% when disabled.
-public struct CircleButtonStyle: ButtonStyle {
-    let size: CGFloat
-    public init(size: CGFloat = Height.h28) { self.size = size }
-    @Environment(\.isEnabled) private var enabled
-
-    public func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(Ink.ink.color.opacity(enabled ? 1 : 0.4), in: Circle())
-            .contentShape(Circle())
-            .scaleEffect(configuration.isPressed ? Scale.press : 1)
-            .animation(Motion.snap.animation, value: configuration.isPressed)
-    }
-}
-
-/// A quiet field (§7): a 10% fill, no bezel, no focus ring; a capsule for one line, radius 12 for more.
-public struct QuietField: ViewModifier {
-    let multiline: Bool
-    public func body(content: Content) -> some View {
-        content
-            .textFieldStyle(.plain)
-            .padding(.horizontal, multiline ? Space.s12 : Space.s12)
-            .padding(.vertical, multiline ? Space.s8 : 0)
-            .frame(minHeight: multiline ? nil : Height.h28)
-            .background(Color.primary.opacity(0.1), in: RoundedRectangle(cornerRadius: multiline ? Radius.md : Height.h28 / 2, style: .continuous))
-            .focusEffectDisabled()
-            .tint(Ink.ink.color)  // the caret and selection in the accent
+        let button = Button(action: action) { Image(systemName: symbol) }
+            .controlSize(small ? .small : .regular)
+            .help(help)
+            .accessibilityLabel(help)
+        if filled { button.buttonStyle(.glass).buttonBorderShape(.circle) } else { button.buttonStyle(.borderless) }
     }
 }
 
 public extension View {
-    /// See `QuietField`.
-    func quietField(multiline: Bool = false) -> some View { modifier(QuietField(multiline: multiline)) }
+    /// The one primary action as a circle (send, new): the native prominent glass button in the accent.
+    func circleButton(large: Bool = false) -> some View {
+        buttonStyle(.glassProminent).buttonBorderShape(.circle).tint(Ink.ink.color).controlSize(large ? .large : .regular)
+    }
+
+    /// A text field: the native rounded one.
+    func quietField(multiline: Bool = false) -> some View { textFieldStyle(.roundedBorder) }
 }
 
 /// Copy, with an answer: the glyph turns into a check in ink, `copied` holds for 1.5 s (so a label can say
@@ -164,8 +124,8 @@ public struct FoldHeader: View {
     }
 }
 
-/// A setting or choice with a handful of options: a quiet chip with the value, opening a popover of choices in a
-/// card (grouped by `group`, options that can't be picked dimmed), with an optional action under them.
+/// A setting or choice with a handful of options: the native pop-up menu, grouped by `group` (options that can't be
+/// picked disabled, a detail as the item's subtitle), with an optional action under them.
 public struct MenuPicker: View {
     public struct Option: Identifiable {
         public let id: String
@@ -181,58 +141,36 @@ public struct MenuPicker: View {
     let title: String
     let options: [Option]
     let chosen: String
-    let filled: Bool
     let action: (label: String, run: () -> Void)?
     let pick: (String) -> Void
-    @State private var open = false
-    @State private var closing: Task<Void, Never>?
-    @State private var picked: String?
 
     public init(_ title: String, options: [Option], chosen: String, filled: Bool = true,
                 action: (label: String, run: () -> Void)? = nil, pick: @escaping (String) -> Void) {
-        (self.title, self.options, self.chosen, self.filled, self.action, self.pick) = (title, options, chosen, filled, action, pick)
+        (self.title, self.options, self.chosen, self.action, self.pick) = (title, options, chosen, action, pick)
     }
 
     public var body: some View {
-        let current = picked ?? chosen
-        MenuChip(help: title, accessibility: "\(title), \(name(current))", open: open, filled: filled, small: true,
-                 action: { closing?.cancel(); open.toggle() }) {
-            Text(name(current)).contentTransition(.opacity)
-        }
-        .popover(isPresented: $open, arrowEdge: .bottom) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title).loomText(.headline).padding(.horizontal, Space.s12).padding(.top, Space.s4)
+        Menu {
+            Picker(title, selection: Binding(get: { chosen }, set: { id in if options.first(where: { $0.id == id })?.enabled == true { pick(id) } })) {
                 ForEach(Array(Set(options.map(\.group))).sorted(), id: \.self) { g in
-                    ChoiceCard {
+                    Section {
                         ForEach(options.filter { $0.group == g }) { o in
-                            ChoiceRow(title: o.name, detail: o.detail, chosen: o.id == current) { choose(o.id) }
-                                .disabled(!o.enabled)
-                                .opacity(o.enabled ? 1 : 0.45)
+                            Text(o.name).tag(o.id).disabled(!o.enabled)
                         }
                     }
                 }
-                if let action {
-                    Button(action.label) { open = false; action.run() }
-                        .buttonStyle(HoverButtonStyle(radius: Radius.sm))
-                        .padding(.horizontal, Space.s12)
-                        .frame(height: 30)
-                }
             }
-            .padding(Space.s8)  // concentric: the popover's corner, less 8, is the cards' 12
-            .frame(width: 300)
+            .pickerStyle(.inline)
+            .labelsHidden()
+            if let action {
+                Divider()
+                Button(action.label, action: action.run)
+            }
+        } label: {
+            Text(options.first { $0.id == chosen }?.name ?? "Choose…")
         }
-        .animation(Motion.quick.animation, value: current)
-        .onChange(of: chosen) { picked = nil }
-        .onChange(of: open) { if !open { picked = nil } }  // a pick the owner refused doesn't stay shown
-    }
-
-    private func name(_ id: String) -> String { options.first { $0.id == id }?.name ?? "Choose…" }
-
-    private func choose(_ id: String) {
-        picked = id
-        pick(id)
-        closing?.cancel()
-        closing = Task { try? await Task.sleep(for: .milliseconds(180)); if !Task.isCancelled { open = false } }
+        .fixedSize()
+        .accessibilityLabel(title)
     }
 }
 
