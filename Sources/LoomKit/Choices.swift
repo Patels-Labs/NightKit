@@ -147,19 +147,21 @@ public struct ChoiceTrack: View {
     let options: [Option]
     let chosen: String
     let label: String
+    let fill: Bool
     let pick: (String) -> Void
 
-    public init(_ label: String, options: [Option], chosen: String, pick: @escaping (String) -> Void) {
-        (self.label, self.options, self.chosen, self.pick) = (label, options, chosen, pick)
+    /// `fill`: small and sharing the width it's given (in a popover), not its natural width (in a settings row).
+    public init(_ label: String, options: [Option], chosen: String, fill: Bool = false, pick: @escaping (String) -> Void) {
+        (self.label, self.options, self.chosen, self.fill, self.pick) = (label, options, chosen, fill, pick)
     }
 
     public var body: some View {
-        Picker(label, selection: Binding(get: { chosen }, set: pick)) {
+        let picker = Picker(label, selection: Binding(get: { chosen }, set: pick)) {
             ForEach(options) { Text($0.name).tag($0.id) }
         }
         .pickerStyle(.segmented)
         .labelsHidden()
-        .fixedSize()
+        if fill { picker.controlSize(.small).frame(maxWidth: .infinity) } else { picker.fixedSize() }
     }
 }
 
