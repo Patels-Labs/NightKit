@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import SwiftUI
 
 /// A bare glyph in a quiet capsule: no fill until hover (6%), scales on press. For toolbar and row actions.

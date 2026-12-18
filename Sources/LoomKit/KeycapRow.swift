@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import SwiftUI
 
 /// A shortcut as bare keycaps (§7). When the keys change, the old ones fade out and the new ones drop in one by

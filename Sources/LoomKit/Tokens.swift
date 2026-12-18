@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import CoreGraphics
 
 /// Spacing on the 4 pt grid (design-system §5).

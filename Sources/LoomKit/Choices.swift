@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import SwiftUI
 
 /// A quiet chip that opens a popover of choices: the value and a chevron in an 8% capsule (28 pt, or 24 with

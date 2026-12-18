@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import SwiftUI
 
 /// How much of something is used, as a thin bar (4 pt, capsule ends): a quiet track with the used part in the

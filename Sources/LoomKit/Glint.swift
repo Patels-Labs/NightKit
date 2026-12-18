@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import SwiftUI
 
 /// `motion.glint` (§2): one 600 ms light sweep (105°, peak 55% white, ease-out) each time `trigger` changes.

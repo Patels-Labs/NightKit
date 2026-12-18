@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import SwiftUI
 
 /// The lens (§2): a raised tile 16% brighter than the glass, with a 0.5 pt highlight edge. No colour, no marker:

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import AppKit
 
 /// Code colours, as the design's editor draws them (`kw`, `ty`, `fn`, `st`, `cm`); plain text stays `labelColor`.
