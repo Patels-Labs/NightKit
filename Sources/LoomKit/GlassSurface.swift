@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import SwiftUI
 
 /// `glass.regular` chrome (§4). Glass is for chrome, never content. Leave shadows to the system.

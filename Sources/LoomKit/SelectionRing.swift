@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import SwiftUI
 
 /// One ink ring that moves between the items of a choice (icon tiles, editor tiles) instead of each item drawing

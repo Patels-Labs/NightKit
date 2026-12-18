@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import SwiftUI
 
 /// A bare keycap (§7): radius 6, 9% fill, 0.5 pt edge. Sits directly in its row, never in a field.

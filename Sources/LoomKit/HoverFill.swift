@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 import SwiftUI
 
 /// macOS 26 hover/press (§7): a 6% `labelColor` fill on hover (`motion.snap`), scaling to 0.97 while pressed.
