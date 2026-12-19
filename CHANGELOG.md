@@ -6,13 +6,13 @@ Renamed from LoomKit. `LoomFont`, `LoomSwitch` and `.loomText()` are now `NightF
 
 ## 0.1.0
 
-The first tagged version: everything Nightkite uses.
+The first tagged version: everything Nightkite (then Loom) uses.
 
-- **Tokens:** `Space`, `Height`, `Radius`, `Scale`, `NightFont`, `Motion`, `Ink` (the accent, with `AccentPicker`), `Surface`, `Syntax`, `Diff`.
+- **Tokens:** `Space`, `Height`, `Radius`, `Scale`, `LoomFont`, `Motion`, `Ink` (the accent, with `AccentPicker`), `Surface`, `Syntax`, `Diff`.
 - **Surfaces:** `.glassSurface()`, `.cardSurface()`, `.tileSurface()`, `WindowGlass` and `WindowTint`.
 - **Controls:**
   - `ChoiceTrack`, iOS 26's segmented control: press, drag the glass lens, let go.
-  - `NightSwitch`, iOS 26's switch.
+  - `LoomSwitch`, iOS 26's switch.
   - `MenuPicker`, plus `MenuChip`, `ChoiceRow`, `ChoiceCard` and `ChoicePopover`.
   - `IconButton`, `CopyButton`, `NavRow`, `FoldHeader` and `TagChip`.
   - `.quietButton()`, `.prominentButton()`, `CircleButtonStyle`, `HoverButtonStyle`, `GlyphButtonStyle`, `RowButtonStyle` and `.quietField()`.
@@ -21,4 +21,4 @@ The first tagged version: everything Nightkite uses.
   - `Keycap`, `KeycapRow`, `ShortcutRecorder` and `Meter`.
   - `ProgressRing`, `InlineError`, `CodeBlock` and `WrittenText`.
   - `Lens`, `.glint()`, `.hoverFill()`, `.arrive()`, `HostWindow` and `TrafficLights`.
-- `Gallery`, `swift run NightKitDemo` and `swift run GalleryRender`.
+- `Gallery`, `swift run LoomKitDemo` and `swift run GalleryRender`.
