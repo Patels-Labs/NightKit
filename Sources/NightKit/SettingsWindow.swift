@@ -22,17 +22,7 @@ import SwiftUI
             w.identifier = NSUserInterfaceItemIdentifier("settings")
             w.isReleasedWhenClosed = false
             w.isMovableByWindowBackground = true
-            w.isOpaque = false
-            w.backgroundColor = .clear
-            let glass = NSGlassEffectView(frame: CGRect(origin: .zero, size: size))
-            glass.tintColor = WindowTint.color  // frosted enough to read over anything, or more as the user chose
-            tintWatch = NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak glass] _ in
-                MainActor.assumeIsolated {
-                    guard WindowTint.chosen != tinted else { return }  // only a change of the setting acts
-                    tinted = WindowTint.chosen
-                    glass?.tintColor = WindowTint.color
-                }
-            }
+            let glass = WindowGlass.GlassView(frame: CGRect(origin: .zero, size: size))  // clears the window, and follows the tint
             let host = NSHostingView(rootView: content().frame(width: size.width, height: size.height).ignoresSafeArea())
             host.sizingOptions = []
             host.frame = glass.bounds
@@ -49,10 +39,6 @@ import SwiftUI
         if let window { TrafficLights.place(window) }
     }
 
-    private static var tintWatch: NSObjectProtocol?
-    private static var tinted = WindowTint.chosen
-
-    public static var isOpen: Bool { window?.isVisible == true }
     /// Counts opens: pages are built once, so ones showing live state (a login item, what's installed) re-read it
     /// on `.onReceive(SettingsWindow.reopened)`.
     private static var opened = 0 { didSet { NotificationCenter.default.post(name: reopenedName, object: nil) } }

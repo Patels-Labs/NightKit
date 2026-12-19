@@ -30,7 +30,7 @@ public struct WindowGlass: NSViewRepresentable {
     public func makeNSView(context: Context) -> NSView { GlassView() }
     public func updateNSView(_ view: NSView, context: Context) {}
 
-    private final class GlassView: NSGlassEffectView {
+    final class GlassView: NSGlassEffectView {
         nonisolated(unsafe) private var watch: NSObjectProtocol?
 
         override init(frame: NSRect) {

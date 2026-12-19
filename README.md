@@ -109,7 +109,7 @@ MenuPicker("Agent", options: [
 AccentPicker()
 ```
 
-For a popover of your own, build it from `MenuChip`, `ChoicePopover`, `ChoiceCard` and `ChoiceRow`, the parts `MenuPicker` uses.
+For a popover of your own, build it from `MenuChip`, `ChoiceCard` and `ChoiceRow`, the parts `MenuPicker` uses.
 
 ### Buttons and fields
 

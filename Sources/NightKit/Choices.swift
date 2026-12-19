@@ -119,24 +119,6 @@ public struct ChoiceCard<Content: View>: View {
     }
 }
 
-/// A popover's contents: a headline over a card of choices, 16 pt in. Choosing closes nothing by itself.
-public struct ChoicePopover<Content: View>: View {
-    let title: String
-    let width: CGFloat
-    let content: Content
-    public init(_ title: String, width: CGFloat = 280, @ViewBuilder content: () -> Content) {
-        (self.title, self.width, self.content) = (title, width, content())
-    }
-    public var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).nightText(.headline).padding(.horizontal, Space.s12).padding(.top, Space.s4)
-            ChoiceCard { content }
-        }
-        .padding(Space.s8)  // concentric: the popover's corner, less 8, is the card's 12
-        .frame(width: width)
-    }
-}
-
 /// A few choices side by side, as iOS 26's segmented control: a capsule track, the chosen one on a grey capsule thumb
 /// (no accent, no separators). Press the thumb and it swells into a clear Liquid Glass lens that follows the pointer
 /// as you drag; let go and it snaps to the nearest segment and settles back to grey. A tap on another segment sends

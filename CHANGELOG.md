@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `SettingsWindow` follows the first change of `WindowTint` after it opens; it used to miss that one.
+- Removed, as nothing used them: `Lens` (use `TrackLens`), `ChoicePopover` (a headline over a `ChoiceCard`), `NightFont.nsFont` and `SettingsWindow.isOpen`.
+
 ## 0.2.0
 
 Renamed from LoomKit. `LoomFont`, `LoomSwitch` and `.loomText()` are now `NightFont`, `NightSwitch` and `.nightText()`.

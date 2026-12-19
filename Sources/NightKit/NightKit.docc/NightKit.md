@@ -39,7 +39,6 @@ has no equivalent).
 - ``MenuChip``
 - ``ChoiceRow``
 - ``ChoiceCard``
-- ``ChoicePopover``
 - ``AccentPicker``
 - ``Accent``
 
@@ -76,7 +75,6 @@ has no equivalent).
 - ``CodeBlock``
 - ``WrittenText``
 - ``TagChip``
-- ``Lens``
 - ``GlassSurface``
 - ``WindowGlass``
 - ``WindowTint``
