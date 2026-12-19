@@ -41,3 +41,14 @@ import Testing
         #expect(NightFont.allCases.map(\.size) == [20, 12, 13, 11, 13])
     }
 }
+
+/// The glass every window uses, Settings too: it takes the setting, and its very first change counts.
+@MainActor @Test func windowGlassFollowsTheFirstTintChange() {
+    let was = UserDefaults.standard.string(forKey: WindowTint.key)
+    defer { UserDefaults.standard.set(was, forKey: WindowTint.key) }
+    UserDefaults.standard.set(WindowTint.glass.rawValue, forKey: WindowTint.key)
+    let glass = WindowGlass.GlassView(frame: .zero)
+    UserDefaults.standard.set(WindowTint.solid.rawValue, forKey: WindowTint.key)
+    RunLoop.main.run(until: .now + 0.1)
+    #expect(glass.tintColor?.alphaComponent == 1)
+}

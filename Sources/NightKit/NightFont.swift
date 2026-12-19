@@ -30,13 +30,6 @@ public enum NightFont: CaseIterable, Sendable {
             ? .system(size: size, weight: weight, design: .monospaced).monospacedDigit()
             : .system(size: size, weight: weight)
     }
-
-    public var nsFont: NSFont {
-        let w: NSFont.Weight = weight == .semibold ? .semibold : .regular
-        return self == .mono
-            ? .monospacedSystemFont(ofSize: size, weight: w)
-            : .systemFont(ofSize: size, weight: w)
-    }
 }
 
 public extension View {

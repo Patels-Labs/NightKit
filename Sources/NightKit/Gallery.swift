@@ -100,7 +100,7 @@ public struct GalleryPage: View {
                     HStack(spacing: Space.s4) {
                         ForEach(0..<3, id: \.self) { i in
                             ZStack {
-                                if selected == i { Lens().matchedGeometryEffect(id: "lens", in: lensNS) }
+                                if selected == i { TrackLens(radius: Radius.sm).matchedGeometryEffect(id: "lens", in: lensNS) }
                                 Image(systemName: ["pencil", "rectangle", "textformat"][i])
                                     .foregroundStyle(selected == i ? Ink.ink.color : Color.primary)
                             }
