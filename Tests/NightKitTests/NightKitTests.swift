@@ -42,7 +42,7 @@ import Testing
     }
 }
 
-/// The very first change of the setting counts: Settings once remembered the tint too late and missed it.
+/// The glass every window uses, Settings too: it takes the setting, and its very first change counts.
 @MainActor @Test func windowGlassFollowsTheFirstTintChange() {
     let was = UserDefaults.standard.string(forKey: WindowTint.key)
     defer { UserDefaults.standard.set(was, forKey: WindowTint.key) }

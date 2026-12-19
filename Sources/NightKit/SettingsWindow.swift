@@ -22,7 +22,10 @@ import SwiftUI
             w.identifier = NSUserInterfaceItemIdentifier("settings")
             w.isReleasedWhenClosed = false
             w.isMovableByWindowBackground = true
-            let glass = WindowGlass.GlassView(frame: CGRect(origin: .zero, size: size))  // clears the window, and follows the tint
+            // Before the glass goes in: cleared as it joins (as GlassView does), the title bar's corner draws garbage.
+            w.isOpaque = false
+            w.backgroundColor = .clear
+            let glass = WindowGlass.GlassView(frame: CGRect(origin: .zero, size: size))  // follows the tint
             let host = NSHostingView(rootView: content().frame(width: size.width, height: size.height).ignoresSafeArea())
             host.sizingOptions = []
             host.frame = glass.bounds
