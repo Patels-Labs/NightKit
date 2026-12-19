@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 import AppKit
 import Testing
-@testable import LoomKit
+@testable import NightKit
 
 @Suite struct TokenTests {
     @Test func motionSpecsMatchTable() {
@@ -38,6 +38,6 @@ import Testing
     }
 
     @Test func typeSizes() {
-        #expect(LoomFont.allCases.map(\.size) == [20, 12, 13, 11, 13])
+        #expect(NightFont.allCases.map(\.size) == [20, 12, 13, 11, 13])
     }
 }

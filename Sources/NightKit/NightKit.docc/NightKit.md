@@ -1,10 +1,10 @@
-# ``LoomKit``
+# ``NightKit``
 
 Glass & Motion: tokens and SwiftUI components for macOS 26 apps that feel native, crafted down to the motion.
 
 ## Overview
 
-LoomKit is the design system Loom is built from, packaged so any macOS 26 app can use it. Import it and use the
+NightKit is the design system Nightkite is built from, packaged so any macOS 26 app can use it. Import it and use the
 components as you would SwiftUI's own: no setup, no resources to copy, no app delegate hooks.
 
 Everything follows the system: colours resolve for light and dark at draw time, every animation honours Reduce
@@ -24,7 +24,7 @@ has no equivalent).
 - ``Height``
 - ``Radius``
 - ``Scale``
-- ``LoomFont``
+- ``NightFont``
 - ``Motion``
 - ``Ink``
 - ``Surface``
@@ -34,7 +34,7 @@ has no equivalent).
 ### Choosing
 
 - ``ChoiceTrack``
-- ``LoomSwitch``
+- ``NightSwitch``
 - ``MenuPicker``
 - ``MenuChip``
 - ``ChoiceRow``

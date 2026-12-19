@@ -2,7 +2,7 @@
 import AppKit
 import SwiftUI
 
-// Pieces Loom drew for itself that any screen can use: a progress ring, a group of rows on a tile, a staggered
+// Pieces Nightkite drew for itself that any screen can use: a progress ring, a group of rows on a tile, a staggered
 // entrance, an inline error, a code block, text that writes itself in, the diff colours, and a window probe.
 
 /// A small ring that fills to `fraction` (0…1), secondary until `alertAt`, then in the accent. 13 pt, 2 pt line.
@@ -34,7 +34,7 @@ public struct TileGroup<Content: View>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).loomText(.headline).padding(.horizontal, Space.s12)
+            Text(title).nightText(.headline).padding(.horizontal, Space.s12)
             VStack(spacing: 0) { content }
                 .padding(.vertical, Space.s4)
                 .background(Surface.tile, in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
@@ -94,9 +94,9 @@ public struct CodeBlock: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Space.s4) {
-                Text(language.isEmpty ? "code" : language).loomText(.footnote)
+                Text(language.isEmpty ? "code" : language).nightText(.footnote)
                 Spacer(minLength: 0)
-                if copied { Text("Copied").font(LoomFont.footnote.font).foregroundStyle(Ink.ink.color).transition(.opacity) }
+                if copied { Text("Copied").font(NightFont.footnote.font).foregroundStyle(Ink.ink.color).transition(.opacity) }
                 CopyButton(text: { code }, copied: $copied, help: "Copy code")
             }
             .padding(.leading, Space.s12)

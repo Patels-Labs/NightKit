@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import LoomKit
+import NightKit
 import SwiftUI
 
 // The README's quick start, compiled here so it can't drift: a Settings window with a sidebar of pages, groups of
@@ -30,7 +30,7 @@ struct MySettings: View {
                     SettingsRow(label: "Accent colour") { AccentPicker() }
                 }
                 SettingsGroup(title: "Behaviour", foot: "Kept on this Mac only.") {
-                    SettingsRow(label: "Sounds", detail: "A chime when a task finishes") { LoomSwitch("Sounds", isOn: $sounds) }
+                    SettingsRow(label: "Sounds", detail: "A chime when a task finishes") { NightSwitch("Sounds", isOn: $sounds) }
                     SettingsRow(label: "Keep history") {
                         MenuPicker("Keep history", options: [.init(id: "7", name: "7 days"), .init(id: "30", name: "30 days"), .init(id: "0", name: "Forever")],
                                    chosen: keep) { keep = $0 }

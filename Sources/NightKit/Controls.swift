@@ -126,12 +126,12 @@ public struct NavRow: View {
             HStack(spacing: Space.s12) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(label)
-                    if !detail.isEmpty { Text(detail).loomText(.footnote) }
+                    if !detail.isEmpty { Text(detail).nightText(.footnote) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
             }
-            .loomText(.body)
+            .nightText(.body)
             .padding(.horizontal, Space.s12)
             .frame(minHeight: detail.isEmpty ? 34 : 42)
             .contentShape(Rectangle())
@@ -203,7 +203,7 @@ public struct MenuPicker: View {
         }
         .popover(isPresented: $open, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(title).loomText(.headline).padding(.horizontal, Space.s12).padding(.top, Space.s4)
+                Text(title).nightText(.headline).padding(.horizontal, Space.s12).padding(.top, Space.s4)
                 ForEach(Array(Set(options.map(\.group))).sorted(), id: \.self) { g in
                     ChoiceCard {
                         ForEach(options.filter { $0.group == g }) { o in

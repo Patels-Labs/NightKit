@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 import AppKit
-import LoomKit
+import NightKit
 import ScreenCaptureKit
 import SwiftUI
 

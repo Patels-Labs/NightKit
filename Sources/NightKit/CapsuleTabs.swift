@@ -83,7 +83,7 @@ private struct TabItem<ID: Hashable>: View {
                 .transition(.opacity)
             }
         }
-        .loomText(.body)
+        .nightText(.body)
         .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
         .padding(.leading, Space.s8)
         .padding(.trailing, showClose ? Space.s8 : tab.title.isEmpty ? Space.s8 : Space.s12)

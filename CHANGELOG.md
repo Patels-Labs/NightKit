@@ -1,8 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+Renamed from LoomKit. `LoomFont`, `LoomSwitch` and `.loomText()` are now `NightFont`, `NightSwitch` and `.nightText()`.
+
 ## 0.1.0
 
-The first tagged version: everything Loom uses.
+The first tagged version: everything Nightkite (then Loom) uses.
 
 - **Tokens:** `Space`, `Height`, `Radius`, `Scale`, `LoomFont`, `Motion`, `Ink` (the accent, with `AccentPicker`), `Surface`, `Syntax`, `Diff`.
 - **Surfaces:** `.glassSurface()`, `.cardSurface()`, `.tileSurface()`, `WindowGlass` and `WindowTint`.
