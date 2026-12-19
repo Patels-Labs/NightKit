@@ -64,7 +64,7 @@ private struct TabItem<ID: Hashable>: View {
     var body: some View {
         let showClose = onClose != nil && (hovering || selected)
         HStack(spacing: 6) {
-            Image(systemName: tab.symbol).font(.system(size: 13, weight: .medium)).frame(width: 16)
+            Image(systemName: tab.symbol).font(.system(size: 13, weight: .medium)).frame(width: 16).accessibilityHidden(true)
             if !tab.title.isEmpty {
                 Text(tab.title.count > 28 ? tab.title.prefix(27) + "…" : tab.title).lineLimit(1).truncationMode(.tail)
             }
@@ -98,5 +98,7 @@ private struct TabItem<ID: Hashable>: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(tab.accessibilityLabel ?? [tab.title, tab.note].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(.default, pick)
+        .accessibilityActions { if let onClose { Button("Close Tab", action: onClose) } }  // its × only shows on hover
     }
 }
