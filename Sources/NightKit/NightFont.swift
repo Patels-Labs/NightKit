@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 
 /// Type styles (§5). SF Pro only; `mono` is SF Mono.
-public enum LoomFont: CaseIterable, Sendable {
+public enum NightFont: CaseIterable, Sendable {
     case title, headline, body, footnote, mono
 
     public var size: CGFloat {
@@ -41,7 +41,7 @@ public enum LoomFont: CaseIterable, Sendable {
 
 public extension View {
     /// Applies a type style, including its secondary colour where the spec calls for one.
-    func loomText(_ style: LoomFont) -> some View {
+    func nightText(_ style: NightFont) -> some View {
         font(style.font).foregroundStyle(style.isSecondary ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
     }
 }

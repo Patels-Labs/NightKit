@@ -2,7 +2,7 @@
 import SwiftUI
 
 public extension View {
-    /// A button for a row or a bar: the native Liquid Glass button, small or regular. Every non-primary button in Loom.
+    /// A button for a row or a bar: the native Liquid Glass button, small or regular. Every non-primary button in Nightkite.
     func quietButton(small: Bool = false) -> some View {
         buttonStyle(.glass).controlSize(small ? .small : .regular)
     }

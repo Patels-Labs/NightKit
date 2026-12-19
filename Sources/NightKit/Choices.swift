@@ -27,7 +27,7 @@ public struct MenuChip<Label: View>: View {
                     .rotationEffect(.degrees(open ? 180 : 0))
                     .accessibilityHidden(true)
             }
-            .loomText(.body)
+            .nightText(.body)
             .padding(.leading, filled ? Space.s12 : Space.s8)
             .padding(.trailing, Space.s8)
             .frame(height: height)
@@ -70,8 +70,8 @@ public struct ChoiceRow: View {
                         .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).loomText(.body).fontWeight(chosen ? .semibold : .regular)
-                    if !detail.isEmpty { Text(detail).loomText(.footnote).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
+                    Text(title).nightText(.body).fontWeight(chosen ? .semibold : .regular)
+                    if !detail.isEmpty { Text(detail).nightText(.footnote).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
                 }
                 .padding(.vertical, 6)
                 Spacer(minLength: 0)
@@ -92,7 +92,7 @@ public struct ChoiceRow: View {
     }
 }
 
-/// The lens a selection sits under in Loom's own controls (§2): no colour, a raised tile. Dark: 16% brighter with a
+/// The lens a selection sits under in Nightkite's own controls (§2): no colour, a raised tile. Dark: 16% brighter with a
 /// 0.5 pt highlight edge. Light: white with a hairline shadow, as a native segmented control's chosen segment is.
 public struct TrackLens: View {
     let radius: CGFloat
@@ -129,7 +129,7 @@ public struct ChoicePopover<Content: View>: View {
     }
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).loomText(.headline).padding(.horizontal, Space.s12).padding(.top, Space.s4)
+            Text(title).nightText(.headline).padding(.horizontal, Space.s12).padding(.top, Space.s4)
             ChoiceCard { content }
         }
         .padding(Space.s8)  // concentric: the popover's corner, less 8, is the card's 12
@@ -334,7 +334,7 @@ public struct ChoiceTrack: View {
 /// A switch, as iOS 26's: a capsule track in the accent when on, a white pill knob. Press and the knob swells into a
 /// clear Liquid Glass lens you can drag, the track's colour following how far across it is; let go (or tap) and it
 /// snaps to a side and settles back into the knob.
-public struct LoomSwitch: View {
+public struct NightSwitch: View {
     @Binding var isOn: Bool
     let label: String
     @State private var lifted = false

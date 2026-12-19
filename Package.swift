@@ -3,16 +3,16 @@
 import PackageDescription
 
 let package = Package(
-    name: "LoomKit",
+    name: "NightKit",
     platforms: [.macOS(.v26)],
-    products: [.library(name: "LoomKit", targets: ["LoomKit"])],
+    products: [.library(name: "NightKit", targets: ["NightKit"])],
     targets: [
-        .target(name: "LoomKit"),
+        .target(name: "NightKit"),
         // Renders Gallery to Docs/gallery-{light,dark}.png: `swift run GalleryRender`
-        .executableTarget(name: "GalleryRender", dependencies: ["LoomKit"]),
-        // Every component, live, in a window: `swift run LoomKitDemo`
-        .executableTarget(name: "LoomKitDemo", dependencies: ["LoomKit"]),
-        .testTarget(name: "LoomKitTests", dependencies: ["LoomKit"]),
+        .executableTarget(name: "GalleryRender", dependencies: ["NightKit"]),
+        // Every component, live, in a window: `swift run NightKitDemo`
+        .executableTarget(name: "NightKitDemo", dependencies: ["NightKit"]),
+        .testTarget(name: "NightKitTests", dependencies: ["NightKit"]),
     ],
     swiftLanguageModes: [.v6]
 )

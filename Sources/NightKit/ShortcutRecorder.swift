@@ -24,7 +24,7 @@ public struct ShortcutRecorder: View {
         Button { model.recording ? model.stop() : model.start(record: record, clear: clear) } label: {
             Group {
                 if model.recording {
-                    Text("Press keys…").loomText(.body).foregroundStyle(.secondary)
+                    Text("Press keys…").nightText(.body).foregroundStyle(.secondary)
                         .padding(.horizontal, Space.s12)
                         .frame(height: Height.h24)
                         .overlay { RunningBorder() }

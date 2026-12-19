@@ -9,7 +9,7 @@ public struct Keycap: View {
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.xs, style: .continuous)
         Text(label)
-            .loomText(.body)
+            .nightText(.body)
             .padding(.horizontal, Space.s8)
             .frame(minWidth: Height.h24, minHeight: Height.h24)
             .background(Color.primary.opacity(0.09), in: shape)

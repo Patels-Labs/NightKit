@@ -6,7 +6,7 @@ import SwiftUI
 /// sized itself past its content, showing a second frame below the glass). A full-height sidebar of coloured tiles on
 /// the clear glass, the page beside it on frostier glass, the traffic lights set into the sidebar's head.
 ///
-///     SettingsWindow.show(title: "Loom Settings") { MySettings() }
+///     SettingsWindow.show(title: "Nightkite Settings") { MySettings() }
 @MainActor public enum SettingsWindow {
     public static let size = CGSize(width: 780, height: 580)
     private static var window: NSWindow?
@@ -56,7 +56,7 @@ import SwiftUI
     /// Counts opens: pages are built once, so ones showing live state (a login item, what's installed) re-read it
     /// on `.onReceive(SettingsWindow.reopened)`.
     private static var opened = 0 { didSet { NotificationCenter.default.post(name: reopenedName, object: nil) } }
-    private static let reopenedName = Notification.Name("LoomKit.SettingsWindow.reopened")
+    private static let reopenedName = Notification.Name("NightKit.SettingsWindow.reopened")
     public static var reopened: NotificationCenter.Publisher { NotificationCenter.default.publisher(for: reopenedName) }
 }
 
@@ -108,7 +108,7 @@ public struct SettingsLayout<Page: SettingsPage, Detail: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(Self.pageFill)
         }
-        .loomText(.body)
+        .nightText(.body)
         .ignoresSafeArea()
     }
 
@@ -201,12 +201,12 @@ public struct SettingsGroup<Content: View>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if !title.isEmpty { Text(title).loomText(.headline).padding(.horizontal, Space.s12) }
+            if !title.isEmpty { Text(title).nightText(.headline).padding(.horizontal, Space.s12) }
             VStack(spacing: 0) { content }
                 .padding(.vertical, Space.s4)
                 .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: Radius.md, style: .continuous))
             if !foot.isEmpty {
-                Text(foot).loomText(.footnote).lineSpacing(3).fixedSize(horizontal: false, vertical: true).padding(.horizontal, Space.s12)
+                Text(foot).nightText(.footnote).lineSpacing(3).fixedSize(horizontal: false, vertical: true).padding(.horizontal, Space.s12)
             }
         }
     }

@@ -27,7 +27,7 @@ public struct GalleryPage: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Space.s20) {
-            Text(scheme == .dark ? "Dark" : "Light").loomText(.title)
+            Text(scheme == .dark ? "Dark" : "Light").nightText(.title)
             group("Space") { HStack(alignment: .bottom, spacing: Space.s12) { ForEach(Space.all, id: \.self) { bar($0, label: "\(Int($0))") } } }
             group("Height") { HStack(alignment: .bottom, spacing: Space.s12) { ForEach([Height.h24, Height.h28, Height.h36, Height.h44], id: \.self) { bar($0, label: "\(Int($0))", wide: true) } } }
             group("Radius") {
@@ -35,19 +35,19 @@ public struct GalleryPage: View {
                     ForEach([("xs", Radius.xs), ("sm", Radius.sm), ("md", Radius.md), ("lg", Radius.lg)], id: \.0) { n, r in
                         VStack(spacing: Space.s4) {
                             RoundedRectangle(cornerRadius: r, style: .continuous).fill(Ink.ink.color.opacity(0.35)).frame(width: 44, height: 44)
-                            Text("\(n) \(Int(r))").loomText(.footnote)
+                            Text("\(n) \(Int(r))").nightText(.footnote)
                         }
                     }
-                    VStack(spacing: Space.s4) { Capsule().fill(Ink.ink.color.opacity(0.35)).frame(width: 44, height: 28); Text("capsule").loomText(.footnote) }
+                    VStack(spacing: Space.s4) { Capsule().fill(Ink.ink.color.opacity(0.35)).frame(width: 44, height: 28); Text("capsule").nightText(.footnote) }
                 }
             }
             group("Type") {
                 VStack(alignment: .leading, spacing: Space.s4) {
-                    Text("Title 20 semibold").loomText(.title)
-                    Text("Headline 12 semibold").loomText(.headline)
-                    Text("Body 13 regular").loomText(.body)
-                    Text("Footnote 11 regular").loomText(.footnote)
-                    Text("Mono 1234567890 0.35 s").loomText(.mono)
+                    Text("Title 20 semibold").nightText(.title)
+                    Text("Headline 12 semibold").nightText(.headline)
+                    Text("Body 13 regular").nightText(.body)
+                    Text("Footnote 11 regular").nightText(.footnote)
+                    Text("Mono 1234567890 0.35 s").nightText(.mono)
                 }
             }
             group("Ink") {
@@ -55,7 +55,7 @@ public struct GalleryPage: View {
                     ForEach(Ink.allCases, id: \.self) { i in
                         VStack(spacing: Space.s4) {
                             RoundedRectangle(cornerRadius: Radius.sm, style: .continuous).fill(i.color).frame(width: 56, height: Height.h36)
-                            Text(String(describing: i)).loomText(.footnote)
+                            Text(String(describing: i)).nightText(.footnote)
                         }
                     }
                 }
@@ -63,10 +63,10 @@ public struct GalleryPage: View {
             group("Motion") {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(Motion.allCases, id: \.self) { m in
-                        Text("\(String(describing: m))  (\(m.spec.duration.formatted()), \(m.spec.bounce.formatted()))").loomText(.mono)
+                        Text("\(String(describing: m))  (\(m.spec.duration.formatted()), \(m.spec.bounce.formatted()))").nightText(.mono)
                     }
-                    Text("glint  600 ms, 105°, 55% white").loomText(.mono)
-                    Text("press 0.97 · appear 0.94").loomText(.mono)
+                    Text("glint  600 ms, 105°, 55% white").nightText(.mono)
+                    Text("press 0.97 · appear 0.94").nightText(.mono)
                 }
             }
             group("Keycap") { HStack(spacing: Space.s4) { Keycap("⌘"); Keycap("⇧"); Keycap("4") } }
@@ -85,12 +85,12 @@ public struct GalleryPage: View {
                 }
             }
             group("Hover fill (shown on)") {
-                Text("Row").loomText(.body).padding(Space.s8).background(Color(nsColor: .labelColor).opacity(0.06), in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)).hoverFill()
+                Text("Row").nightText(.body).padding(Space.s8).background(Color(nsColor: .labelColor).opacity(0.06), in: RoundedRectangle(cornerRadius: Radius.sm, style: .continuous)).hoverFill()
             }
             group("Card surface") {
                 VStack(alignment: .leading, spacing: Space.s8) {
-                    Text("Row one").loomText(.body)
-                    Text("Row two").loomText(.body)
+                    Text("Row one").nightText(.body)
+                    Text("Row two").nightText(.body)
                 }.padding(Space.s12).frame(maxWidth: .infinity, alignment: .leading).cardSurface()
             }
             group("Glass + Lens") {
@@ -118,7 +118,7 @@ public struct GalleryPage: View {
             }
             group("Switch, icon buttons, copy") {
                 HStack(spacing: Space.s12) {
-                    LoomSwitch("Example", isOn: $on)
+                    NightSwitch("Example", isOn: $on)
                     IconButton("plus", help: "Add") {}
                     IconButton("chevron.left", help: "Back", filled: true) {}
                     CopyButton(text: { "copied" }, copied: $copied)
@@ -134,8 +134,8 @@ public struct GalleryPage: View {
             group("Tile group, inline error") {
                 VStack(alignment: .leading, spacing: Space.s12) {
                     TileGroup("Recent") {
-                        Text("Loom").loomText(.body).padding(.horizontal, Space.s12).frame(maxWidth: .infinity, alignment: .leading).frame(height: 34)
-                        Text("Glint").loomText(.body).padding(.horizontal, Space.s12).frame(maxWidth: .infinity, alignment: .leading).frame(height: 34)
+                        Text("Nightkite").nightText(.body).padding(.horizontal, Space.s12).frame(maxWidth: .infinity, alignment: .leading).frame(height: 34)
+                        Text("Glint").nightText(.body).padding(.horizontal, Space.s12).frame(maxWidth: .infinity, alignment: .leading).frame(height: 34)
                     }
                     InlineError("Couldn't reach the server.") {}
                 }
@@ -162,13 +162,13 @@ public struct GalleryPage: View {
     }
 
     private func group<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 6) { Text(title).loomText(.headline); content() }
+        VStack(alignment: .leading, spacing: 6) { Text(title).nightText(.headline); content() }
     }
 
     private func bar(_ v: CGFloat, label: String, wide: Bool = false) -> some View {
         VStack(spacing: Space.s4) {
             RoundedRectangle(cornerRadius: 2).fill(Ink.ink.color).frame(width: wide ? 28 : v, height: wide ? v : Space.s8)
-            Text(label).loomText(.footnote)
+            Text(label).nightText(.footnote)
         }
     }
 }
