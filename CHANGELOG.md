@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0](https://github.com/Patels-Labs/NightKit/compare/v0.2.0...v0.3.0) (2026-12-20)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove four parts nothing used: `Lens` (use `TrackLens`), `ChoicePopover` (a headline over a `ChoiceCard`), `NightFont.nsFont` and `SettingsWindow.isOpen`
+
+### Features
+
+* remove four parts nothing used: `Lens` (use `TrackLens`), `ChoicePopover` (a headline over a `ChoiceCard`), `NightFont.nsFont` and `SettingsWindow.isOpen` ([b72ded1](https://github.com/Patels-Labs/NightKit/commit/b72ded10944698583259e98faee1d83bb9ac3d01))
+
+
+### Bug Fixes
+
+* `SettingsWindow` follows the first change of `WindowTint` after it opens ([b72ded1](https://github.com/Patels-Labs/NightKit/commit/b72ded10944698583259e98faee1d83bb9ac3d01))
+
 ## 0.2.0
 
 The package and everything in it take their present names: `NightKit`, `NightFont`, `NightSwitch` and `.nightText()`.
