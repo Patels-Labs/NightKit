@@ -17,6 +17,7 @@
 
 **Package.swift:**
 
+<!-- x-release-please-start-version -->
 ```swift
 dependencies: [
     .package(url: "https://github.com/Patels-Labs/NightKit", from: "0.2.0"),
@@ -25,6 +26,7 @@ targets: [
     .target(name: "MyApp", dependencies: [.product(name: "NightKit", package: "NightKit")]),
 ]
 ```
+<!-- x-release-please-end -->
 
 Requires **macOS 26** and **Swift 6**.
 

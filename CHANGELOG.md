@@ -1,10 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- `SettingsWindow` follows the first change of `WindowTint` after it opens; it used to miss that one.
-- Removed, as nothing used them: `Lens` (use `TrackLens`), `ChoicePopover` (a headline over a `ChoiceCard`), `NightFont.nsFont` and `SettingsWindow.isOpen`.
-
 ## 0.2.0
 
 The package and everything in it take their present names: `NightKit`, `NightFont`, `NightSwitch` and `.nightText()`.
