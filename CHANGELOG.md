@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/Patels-Labs/NightKit/compare/v0.3.0...v0.3.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* a menu's popover stays put when its value changes length ([#34](https://github.com/Patels-Labs/NightKit/issues/34)) ([38939c8](https://github.com/Patels-Labs/NightKit/commit/38939c83c190566a80bc5dbb848cabd2fdaf16fa))
+
 ## [0.3.0](https://github.com/Patels-Labs/NightKit/compare/v0.2.0...v0.3.0) (2026-12-20)
 
 
