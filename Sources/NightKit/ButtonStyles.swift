@@ -22,7 +22,7 @@ public extension View {
 }
 
 private extension View {
-    // The system's glass button at its default size is a 6 pt rounded rectangle; a size up, in a capsule, is §5's.
+    // On macOS 27 the system glass button at its default size is a 6 pt rounded rectangle; a size up, in a capsule, is §5's.
     func glassCapsule(small: Bool) -> some View {
         buttonBorderShape(.capsule).controlSize(small ? .regular : .large)
     }
