@@ -203,7 +203,7 @@ public struct MenuPicker: View {
         }
         // Anchored at the chevron, which stays put: the chip ends its row and grows leftwards as its value changes, so
         // anchoring the whole chip would move the popover with every value's length.
-        .overlay(alignment: .trailing) { Color.clear.frame(width: 22, height: Height.h24).allowsHitTesting(false)
+        .overlay(alignment: .trailing) { Color.clear.frame(width: 26, height: Height.h24).allowsHitTesting(false)  // centred on the chevron
         .popover(isPresented: $open, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).nightText(.headline).padding(.horizontal, Space.s12).padding(.top, Space.s4)
