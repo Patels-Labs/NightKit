@@ -201,6 +201,9 @@ public struct MenuPicker: View {
                  action: { closing?.cancel(); open.toggle() }) {
             Text(name(current)).contentTransition(.opacity)
         }
+        // Anchored at the chevron, which stays put: the chip ends its row and grows leftwards as its value changes, so
+        // anchoring the whole chip would move the popover with every value's length.
+        .overlay(alignment: .trailing) { Color.clear.frame(width: 26, height: Height.h24).allowsHitTesting(false)  // centred on the chevron
         .popover(isPresented: $open, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).nightText(.headline).padding(.horizontal, Space.s12).padding(.top, Space.s4)
@@ -222,7 +225,7 @@ public struct MenuPicker: View {
             }
             .padding(Space.s8)  // concentric: the popover's corner, less 8, is the cards' 12
             .frame(width: 300)
-        }
+        } }
         .animation(Motion.quick.animation, value: current)
         .onChange(of: chosen) { picked = nil }
         .onChange(of: open) { if !open { picked = nil } }  // a pick the owner refused doesn't stay shown
