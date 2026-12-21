@@ -81,6 +81,7 @@ public struct GalleryPage: View {
                 HStack(spacing: Space.s8) {
                     Button("Quiet 28") {}.quietButton()
                     Button("Quiet 24") {}.quietButton(small: true)
+                    Button("Delete") {}.destructiveButton()
                     Button("Done") { glintCount += 1 }.prominentButton().glint(trigger: glintCount)
                 }
             }

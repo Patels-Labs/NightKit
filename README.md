@@ -116,8 +116,9 @@ For a popover of your own, build it from `MenuChip`, `ChoiceCard` and `ChoiceRow
 ### Buttons and fields
 
 ```swift
-Button("Cancel") { }.quietButton()                 // Liquid Glass
+Button("Cancel") { }.quietButton()                 // a Liquid Glass capsule, 28 pt (24 with small: true)
 Button("Start") { }.prominentButton()              // glass in the accent: one per group
+Button("Delete") { }.destructiveButton()           // the quiet capsule with a red label, for deleting or removing
 IconButton("plus", help: "Attach") { }             // a glyph with a hover fill; `filled: true` for a back button
 CopyButton(text: { code }, copied: $copied)        // turns into a check and glints when it copies
 Button { send() } label: { Image(systemName: "arrow.up") }.buttonStyle(CircleButtonStyle())
