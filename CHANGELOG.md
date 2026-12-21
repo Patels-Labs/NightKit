@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Patels-Labs/NightKit/compare/v0.3.1...v0.4.0) (2026-12-21)
+
+
+### Features
+
+* glass buttons are capsules, and a delete style joins them ([#36](https://github.com/Patels-Labs/NightKit/issues/36)) ([7f03a06](https://github.com/Patels-Labs/NightKit/commit/7f03a06d87cf0eee9c56f522f8f825f03dfd2203))
+
 ## [0.3.1](https://github.com/Patels-Labs/NightKit/compare/v0.3.0...v0.3.1) (2026-12-21)
 
 

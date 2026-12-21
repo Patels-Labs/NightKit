@@ -20,7 +20,7 @@
 <!-- x-release-please-start-version -->
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Patels-Labs/NightKit", from: "0.3.1"),
+    .package(url: "https://github.com/Patels-Labs/NightKit", from: "0.4.0"),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [.product(name: "NightKit", package: "NightKit")]),
