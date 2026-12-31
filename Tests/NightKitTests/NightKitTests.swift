@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import AppKit
+import SwiftUI
 import Testing
 @testable import NightKit
 
@@ -51,4 +52,41 @@ import Testing
     UserDefaults.standard.set(WindowTint.solid.rawValue, forKey: WindowTint.key)
     RunLoop.main.run(until: .now + 0.1)
     #expect(glass.tintColor?.alphaComponent == 1)
+}
+
+/// The designs swap in place: a button is the same size in each, and follows the app's standard unless told otherwise.
+@MainActor @Test func buttonDesignsShareTheirSizes() {
+    let was = ButtonDesign.standard
+    defer { ButtonDesign.standard = was }
+    func size(_ v: some View) -> CGSize { NSHostingView(rootView: v).fittingSize }
+    for small in [false, true] {
+        let glass = size(Button("Save") {}.quietButton(small: small).buttonDesign(.glass))
+        #expect(glass.height == (small ? Height.h24 : Height.h28))
+        for d in ButtonDesign.allCases {
+            #expect(size(Button("Save") {}.quietButton(small: small).buttonDesign(d)) == glass, "\(d)")
+            #expect(size(Button("Save") {}.prominentButton(small: small).buttonDesign(d)) == glass, "\(d)")
+            #expect(size(Button("Save") {}.destructiveButton(small: small).buttonDesign(d)) == glass, "\(d)")
+        }
+    }
+}
+
+/// `ButtonDesign.standard` reaches a button already on screen, and `.buttonDesign(_:)` wins over it.
+@MainActor @Test func buttonsFollowTheStandardDesign() {
+    let was = ButtonDesign.standard
+    defer { ButtonDesign.standard = was }
+    func picture(_ host: NSView) -> Data? {
+        RunLoop.main.run(until: .now + 0.05)
+        host.layoutSubtreeIfNeeded()
+        guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return nil }
+        host.cacheDisplay(in: host.bounds, to: rep)
+        return rep.tiffRepresentation
+    }
+    func host(_ v: some View) -> NSView { let h = NSHostingView(rootView: v); h.frame.size = h.fittingSize; return h }
+    ButtonDesign.standard = .quiet
+    let follows = host(Button("Save") {}.quietButton()), fixed = host(Button("Save") {}.quietButton().buttonDesign(.quiet))
+    let quiet = picture(follows)
+    #expect(quiet != nil && picture(fixed) == quiet)
+    ButtonDesign.standard = .bare
+    #expect(picture(follows) != quiet)
+    #expect(picture(fixed) == quiet)
 }

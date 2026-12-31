@@ -9,10 +9,11 @@ struct HoverFill<S: InsettableShape>: ViewModifier {
     let shape: S
     var pressed = false
     @State private var hovering = false
+    @Environment(\.isEnabled) private var enabled
 
     func body(content: Content) -> some View {
         content
-            .background(Color(nsColor: .labelColor).opacity(hovering ? 0.06 : 0), in: shape)
+            .background(Color(nsColor: .labelColor).opacity(hovering && enabled ? 0.06 : 0), in: shape)
             .scaleEffect(pressed ? Scale.press : 1)
             .animation(Motion.snap.animation, value: hovering)
             .animation(Motion.snap.animation, value: pressed)
