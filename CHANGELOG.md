@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Patels-Labs/NightKit/compare/v0.4.0...v0.5.0) (2026-12-31)
+
+
+### Features
+
+* buttons come in three designs: quiet, glass and bare ([#40](https://github.com/Patels-Labs/NightKit/issues/40)) ([5a592f3](https://github.com/Patels-Labs/NightKit/commit/5a592f3c39f4490591cd53943896989378363794))
+
 ## [0.4.0](https://github.com/Patels-Labs/NightKit/compare/v0.3.1...v0.4.0) (2026-12-21)
 
 
