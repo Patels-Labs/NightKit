@@ -78,11 +78,18 @@ public struct GalleryPage: View {
                 .font(.system(size: 12, design: .monospaced))
             }
             group("Buttons") {
-                HStack(spacing: Space.s8) {
-                    Button("Quiet 28") {}.quietButton()
-                    Button("Quiet 24") {}.quietButton(small: true)
-                    Button("Delete") {}.destructiveButton()
-                    Button("Done") { glintCount += 1 }.prominentButton().glint(trigger: glintCount)
+                VStack(alignment: .leading, spacing: Space.s8) {
+                    ForEach(ButtonDesign.allCases, id: \.self) { design in
+                        HStack(spacing: Space.s8) {
+                            Text(design.rawValue.capitalized).nightText(.footnote).frame(width: 36, alignment: .leading)
+                            Button("Done") { glintCount += 1 }.prominentButton().glint(trigger: glintCount)
+                            Button("Cancel") {}.quietButton()
+                            Button("Delete") {}.destructiveButton()
+                            Button("Small") {}.quietButton(small: true)
+                            Button("Off") {}.quietButton(small: true).disabled(true)
+                        }
+                        .buttonDesign(design)
+                    }
                 }
             }
             group("Hover fill (shown on)") {
