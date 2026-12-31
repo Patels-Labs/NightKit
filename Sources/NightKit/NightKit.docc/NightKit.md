@@ -44,6 +44,7 @@ has no equivalent).
 
 ### Buttons and fields
 
+- ``ButtonDesign``
 - ``IconButton``
 - ``CopyButton``
 - ``CircleButtonStyle``

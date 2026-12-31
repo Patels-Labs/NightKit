@@ -116,13 +116,21 @@ For a popover of your own, build it from `MenuChip`, `ChoiceCard` and `ChoiceRow
 ### Buttons and fields
 
 ```swift
-Button("Cancel") { }.quietButton()                 // a Liquid Glass capsule, 28 pt (24 with small: true)
-Button("Start") { }.prominentButton()              // glass in the accent: one per group
-Button("Delete") { }.destructiveButton()           // the quiet capsule with a red label, for deleting or removing
+Button("Cancel") { }.quietButton()                 // a capsule, 28 pt (24 with small: true)
+Button("Start") { }.prominentButton()              // in the accent: one per group
+Button("Delete") { }.destructiveButton()           // a red label, for deleting or removing
 IconButton("plus", help: "Attach") { }             // a glyph with a hover fill; `filled: true` for a back button
 CopyButton(text: { code }, copied: $copied)        // turns into a check and glints when it copies
 Button { send() } label: { Image(systemName: "arrow.up") }.buttonStyle(CircleButtonStyle())
 TextField("Search", text: $query).quietField()     // a quiet capsule, or `multiline: true` for a box
+```
+
+The first three come in three designs: `.glass` (Liquid Glass, the default), `.quiet` (flat fills) and `.bare` (no fill until hover). They're the same size, so switching never moves your layout.
+
+```swift
+ButtonDesign.standard = .quiet                     // the whole app, once at launch; change it and every window follows
+HStack { /* … */ }.buttonDesign(.bare)             // one section
+Button("Skip") { }.quietButton().buttonDesign(.glass)  // one button
 ```
 
 There's also `HoverButtonStyle` (rows and links), `RowButtonStyle` (a row that can be selected) and `GlyphButtonStyle`.
